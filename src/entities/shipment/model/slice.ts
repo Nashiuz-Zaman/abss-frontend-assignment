@@ -1,0 +1,90 @@
+import {
+  createSlice,
+  createAsyncThunk,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
+import type {
+  Shipment,
+  ShipmentState,
+  DummyUser,
+  DummyCart,
+  DummyProduct,
+} from "./types";
+
+const generateTrackingId = (index: number) => `TRK-${1000 + index + 1}`;
+
+export const fetchShipments = createAsyncThunk(
+  "shipments/fetchShipments",
+  async () => {
+    const [usersRes, cartsRes] = await Promise.all([
+      fetch("https://dummyjson.com/users?limit=25").then((res) => res.json()),
+      fetch("https://dummyjson.com/carts?limit=20").then((res) => res.json()),
+    ]);
+
+    const users: DummyUser[] = usersRes.users;
+    const carts: DummyCart[] = cartsRes.carts;
+
+    return carts.map((cart: DummyCart, index: number) => {
+      const user = users[index % users.length];
+      return {
+        id: String(cart.id),
+        trackingId: generateTrackingId(index),
+        recipient: {
+          id: user.id,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          phone: user.phone,
+          company: user.company.name,
+          address: user.address.address,
+          city: user.address.city,
+          state: user.address.state,
+          postalCode: user.address.postalCode,
+        },
+        items: cart.products.map((p: DummyProduct) => ({
+          id: p.id,
+          title: p.title,
+          quantity: p.quantity,
+          price: p.price,
+        })),
+        codTotal: cart.discountedTotal,
+        assignedDriverId: null,
+        routeOrder: 0,
+        status: "Unassigned",
+        priority: "Standard",
+        driverNote: "",
+      } as Shipment;
+    });
+  },
+);
+
+const initialState: ShipmentState = {
+  items: JSON.parse(localStorage.getItem("shipments") || "[]"),
+  loading: false,
+  error: null,
+};
+
+const shipmentSlice = createSlice({
+  name: "shipments",
+  initialState,
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchShipments.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(
+        fetchShipments.fulfilled,
+        (state, action: PayloadAction<Shipment[]>) => {
+          state.loading = false;
+          state.items = action.payload;
+          localStorage.setItem("shipments", JSON.stringify(action.payload));
+        },
+      )
+      .addCase(fetchShipments.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || "Failed to fetch shipments";
+      });
+  },
+});
+
+export default shipmentSlice.reducer;
