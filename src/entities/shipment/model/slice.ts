@@ -3,13 +3,8 @@ import {
   createAsyncThunk,
   type PayloadAction,
 } from "@reduxjs/toolkit";
-import type {
-  Shipment,
-  ShipmentState,
-  DummyUser,
-  DummyCart,
-  DummyProduct,
-} from "./types";
+import type { Shipment, ShipmentState } from "./types";
+import type { DummyUser, DummyCart, DummyProduct } from "../../../shared/api/dummyJson";
 
 const generateTrackingId = (index: number) => `TRK-${1000 + index + 1}`;
 
