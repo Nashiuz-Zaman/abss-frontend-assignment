@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { login } from "../../../../entities/auth/model/slice";
 import type { RootState } from "../../../../app/store";
 import type { AppDispatch } from "../../../../app/store";
+import type { UserRole } from "../../../../entities/auth/model/types";
 
 export const LoginForm = () => {
   const [email, setEmail] = useState("");
@@ -49,7 +50,7 @@ export const LoginForm = () => {
     }
   };
 
-  const fillDemo = (role: "admin" | "user") => {
+  const fillDemo = (role: UserRole) => {
     setEmail(role === "admin" ? "admin@dispatch.demo" : "driver@dispatch.demo");
     setPassword("password123");
   };
@@ -93,8 +94,8 @@ export const LoginForm = () => {
             <Button size="small" onClick={() => fillDemo("admin")}>
               Demo Admin
             </Button>
-            <Button size="small" onClick={() => fillDemo("user")}>
-              Demo User
+            <Button size="small" onClick={() => fillDemo("driver")}>
+              Demo Driver
             </Button>
           </Stack>
         </Stack>
