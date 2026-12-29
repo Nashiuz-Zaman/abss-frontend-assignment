@@ -61,7 +61,38 @@ const initialState: ShipmentState = {
 const shipmentSlice = createSlice({
   name: "shipments",
   initialState,
-  reducers: {},
+  reducers: {
+    reorderShipments: (
+      state,
+      action: PayloadAction<{ driverId: string; newOrder: Shipment[] }>,
+    ) => {
+      const { driverId, newOrder } = action.payload;
+
+      newOrder.forEach((shipment, index) => {
+        const item = state.items.find((s) => s.id === shipment.id);
+        if (item && item.assignedDriverId === driverId) {
+          item.routeOrder = index;
+        }
+      });
+
+      localStorage.setItem("shipments", JSON.stringify(state.items));
+    },
+    updateShipmentStatus: (
+      state,
+      action: PayloadAction<{
+        id: string;
+        status: Shipment["status"];
+        note?: string;
+      }>,
+    ) => {
+      const shipment = state.items.find((s) => s.id === action.payload.id);
+      if (shipment) {
+        shipment.status = action.payload.status;
+        if (action.payload.note) shipment.driverNote = action.payload.note;
+        localStorage.setItem("shipments", JSON.stringify(state.items));
+      }
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchShipments.pending, (state) => {
@@ -83,3 +114,4 @@ const shipmentSlice = createSlice({
 });
 
 export default shipmentSlice.reducer;
+export const { reorderShipments, updateShipmentStatus } = shipmentSlice.actions;
