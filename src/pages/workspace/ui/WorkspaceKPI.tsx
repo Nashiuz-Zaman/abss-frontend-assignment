@@ -1,9 +1,9 @@
-import { Box, Card, CardContent, Typography, Stack } from "@mui/material";
-import { useAppSelector } from "../../app/hooks";
-import { selectWorkspaceKPIs } from "../../entities/shipment/model/selectors";
-import { RootState } from "../../app/store";
+import { Card, CardContent, Typography, Stack } from "@mui/material";
+import { useAppSelector } from "../../../app/hooks";
+import { selectWorkspaceKPIs } from "../../../entities/shipment/model/selectors";
+import { RootState } from "../../../app/store";
 
-export const WorkspaceKPIs = () => {
+export const WorkspaceKPI = () => {
   const driverId = useAppSelector((state: RootState) => state.auth.user?.uid || "");
   const { assigned, completed, codTotal } = useAppSelector((state) => selectWorkspaceKPIs(state, driverId));
 
