@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store";
+import { WorkspacePage } from "../../pages/workspace/ui";
 import { LoginPage } from "../../pages/login/ui/LoginPage";
 
 const ProtectedRoute = ({
@@ -31,7 +32,7 @@ export const AppRouter = () => {
           path="/workspace"
           element={
             <ProtectedRoute>
-              <div>Workspace</div>
+              <WorkspacePage />
             </ProtectedRoute>
           }
         />
