@@ -1,11 +1,13 @@
-export type UserRole = 'admin' | 'user';
+export type UserRole = "admin" | "driver";
+
+export interface AuthUser {
+  uid: string;
+  email: string | null;
+  role: UserRole;
+}
 
 export interface AuthState {
-  user: {
-    uid: string;
-    email: string | null;
-    role: UserRole;
-  } | null;
+  user: AuthUser | null;
   isAuthenticated: boolean;
   loading: boolean;
   error: string | null;
