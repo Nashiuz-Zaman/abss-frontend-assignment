@@ -114,7 +114,10 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
           <Box
             {...attributes}
             {...listeners}
-            sx={{ cursor: "grab", mr: 2, color: "text.secondary" }}
+            role="button"
+            aria-label={`Reorder delivery stop ${shipment.trackingId}`}
+            tabIndex={0}
+            sx={{ cursor: "grab", mr: 2, color: "text.secondary", outline: "none", "&:focus-visible": { ring: 2, ringColor: "primary.main" } }}
           >
             <DragIndicatorIcon />
           </Box>
@@ -167,6 +170,7 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
               color="success"
               disabled={shipment.status === "Delivered"}
               onClick={handleMarkDelivered}
+              aria-label={`Mark shipment ${shipment.trackingId} as delivered`}
               sx={{ textTransform: "none", borderRadius: 2 }}
             >
               Deliver
@@ -177,13 +181,17 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
               color="error"
               disabled={shipment.status === "Delivered" || shipment.status === "Failed"}
               onClick={() => setFailDialogOpen(true)}
+              aria-label={`Report shipment ${shipment.trackingId} as failed`}
               sx={{ textTransform: "none", borderRadius: 2 }}
             >
               Fail
             </Button>
           </Box>
 
-          <IconButton onClick={() => setExpanded(!expanded)}>
+          <IconButton
+            onClick={() => setExpanded(!expanded)}
+            aria-label={`Toggle parcel manifest for ${shipment.trackingId}`}
+          >
             <ExpandMoreIcon />
           </IconButton>
         </CardContent>

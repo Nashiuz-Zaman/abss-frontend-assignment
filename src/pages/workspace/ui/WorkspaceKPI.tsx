@@ -15,7 +15,13 @@ export const WorkspaceKPI = () => {
   );
 
   return (
-    <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 3 }}>
+    <Stack
+      component="section"
+      aria-label="Route Performance KPIs"
+      direction={{ xs: "column", sm: "row" }}
+      spacing={2}
+      sx={{ mb: 3 }}
+    >
       <KPI
         title="Assigned Stops"
         value={assigned}

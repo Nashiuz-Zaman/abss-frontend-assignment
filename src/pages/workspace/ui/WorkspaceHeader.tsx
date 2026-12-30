@@ -22,6 +22,7 @@ export const WorkspaceHeader = () => {
 
   return (
     <AppBar
+      component="header"
       position="sticky"
       elevation={0}
       sx={{
@@ -34,18 +35,33 @@ export const WorkspaceHeader = () => {
       }}
     >
       <Toolbar sx={{ px: { xs: 2, md: 4 } }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexGrow: 1 }}>
+        <Box
+          sx={{ display: "flex", alignItems: "center", gap: 1.5, flexGrow: 1 }}
+        >
           <LocalShippingIcon color="primary" sx={{ fontSize: 28 }} />
-          <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: "-0.5px" }}>
-            Driver Route Workspace
+          <Typography
+            variant="h6"
+            component="h1"
+            sx={{ fontWeight: 700, letterSpacing: "-0.5px" }}
+          >
+            Driver Workspace
           </Typography>
         </Box>
         {user && (
           <Box sx={{ display: "flex", alignItems: "center", gap: 2.5 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
               <AccountCircleIcon color="action" />
-              <Typography variant="body2" sx={{ fontWeight: 500, display: { xs: "none", sm: "block" } }}>
-                {user.email} <Box component="span" sx={{ color: "text.secondary", textTransform: "capitalize" }}>({user.role})</Box>
+              <Typography
+                variant="body2"
+                sx={{ fontWeight: 500, display: { xs: "none", sm: "block" } }}
+              >
+                {user.email}{" "}
+                <Box
+                  component="span"
+                  sx={{ color: "text.secondary", textTransform: "capitalize" }}
+                >
+                  ({user.role})
+                </Box>
               </Typography>
             </Box>
             <Button
@@ -54,7 +70,12 @@ export const WorkspaceHeader = () => {
               size="small"
               startIcon={<LogoutIcon />}
               onClick={handleLogout}
-              sx={{ borderRadius: 2, textTransform: "none", borderColor: "divider" }}
+              aria-label="Logout from workspace"
+              sx={{
+                borderRadius: 2,
+                textTransform: "none",
+                borderColor: "divider",
+              }}
             >
               Logout
             </Button>
