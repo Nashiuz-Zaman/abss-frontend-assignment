@@ -9,12 +9,14 @@ import {
   DragOverlay,
   useDroppable,
   closestCenter,
+  pointerWithin,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
   type DragStartEvent,
+  type CollisionDetection,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -134,6 +136,14 @@ export const AdminDispatchBoard = () => {
     })
   );
 
+  const collisionDetectionStrategy: CollisionDetection = (args) => {
+    const pointerCollisions = pointerWithin(args);
+    if (pointerCollisions.length > 0) {
+      return pointerCollisions;
+    }
+    return closestCenter(args);
+  };
+
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(String(event.active.id));
   };
@@ -151,11 +161,16 @@ export const AdminDispatchBoard = () => {
     if (!activeItem) return;
 
     const isSourceUnassigned = activeItem.status === "Unassigned" || !activeItem.assignedDriverId;
+    const targetContainer = over.data.current?.containerId as string | undefined;
 
     const isOverUnassigned =
-      unassignedPool.some((s) => s.id === overIdStr) || overIdStr === "unassigned-container";
+      targetContainer === "unassigned" ||
+      unassignedPool.some((s) => s.id === overIdStr) ||
+      overIdStr === "unassigned-container";
     const isOverActive =
-      activeQueue.some((s) => s.id === overIdStr) || overIdStr === "active-container";
+      targetContainer === "active" ||
+      activeQueue.some((s) => s.id === overIdStr) ||
+      overIdStr === "active-container";
 
     if (isSourceUnassigned && isOverActive) {
       dispatch(
@@ -166,13 +181,16 @@ export const AdminDispatchBoard = () => {
         })
       );
       const overIndex = activeQueue.findIndex((s) => s.id === overIdStr);
+      const updatedActive = [...activeQueue];
+      const activeIdx = updatedActive.findIndex((s) => s.id === activeIdStr);
+      if (activeIdx !== -1) updatedActive.splice(activeIdx, 1);
+
       if (overIndex !== -1) {
-        const updatedActive = [...activeQueue];
-        const activeIdx = updatedActive.findIndex((s) => s.id === activeIdStr);
-        if (activeIdx !== -1) updatedActive.splice(activeIdx, 1);
         updatedActive.splice(overIndex, 0, activeItem);
-        dispatch(reorderShipments({ driverId: "driver-default-uid", newOrder: updatedActive }));
+      } else {
+        updatedActive.push(activeItem);
       }
+      dispatch(reorderShipments({ driverId: "driver-default-uid", newOrder: updatedActive }));
     } else if (!isSourceUnassigned && isOverUnassigned) {
       dispatch(
         assignShipment({
@@ -182,13 +200,16 @@ export const AdminDispatchBoard = () => {
         })
       );
       const overIndex = unassignedPool.findIndex((s) => s.id === overIdStr);
+      const updatedUnassigned = [...unassignedPool];
+      const activeIdx = updatedUnassigned.findIndex((s) => s.id === activeIdStr);
+      if (activeIdx !== -1) updatedUnassigned.splice(activeIdx, 1);
+
       if (overIndex !== -1) {
-        const updatedUnassigned = [...unassignedPool];
-        const activeIdx = updatedUnassigned.findIndex((s) => s.id === activeIdStr);
-        if (activeIdx !== -1) updatedUnassigned.splice(activeIdx, 1);
         updatedUnassigned.splice(overIndex, 0, activeItem);
-        dispatch(reorderUnassignedShipments({ newOrder: updatedUnassigned }));
+      } else {
+        updatedUnassigned.push(activeItem);
       }
+      dispatch(reorderUnassignedShipments({ newOrder: updatedUnassigned }));
     } else if (isSourceUnassigned && isOverUnassigned) {
       const oldIndex = unassignedPool.findIndex((s) => s.id === activeIdStr);
       const newIndex = unassignedPool.findIndex((s) => s.id === overIdStr);
@@ -211,7 +232,7 @@ export const AdminDispatchBoard = () => {
       <Typography id="dispatch-center-heading" variant="h6" component="h2" sx={{ fontWeight: 700, mb: 2 }}>
         Dispatcher Control Center • Drag shipments between pool and driver queue to assign/unassign or reorder.
       </Typography>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+      <DndContext sensors={sensors} collisionDetection={collisionDetectionStrategy} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <Grid container spacing={3}>
           {/* Unassigned Pool */}
           <Grid size={{ xs: 12, md: 6 }} component="section" aria-labelledby="unassigned-pool-heading">
