@@ -5,28 +5,10 @@ import { AdminDispatchBoard } from "./AdminDispatchBoard";
 import { AdminShipmentTable } from "./AdminShipmentTable";
 
 export const AdminPage = () => {
-  useEffect(() => {
-    document.title = "Dispatch Manager Console | Admin";
-
-    let metaRobots = document.querySelector('meta[name="robots"]');
-    if (!metaRobots) {
-      metaRobots = document.createElement("meta");
-      metaRobots.setAttribute("name", "robots");
-      document.head.appendChild(metaRobots);
-    }
-    metaRobots.setAttribute("content", "noindex, nofollow");
-
-    let metaDesc = document.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement("meta");
-      metaDesc.setAttribute("name", "description");
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.setAttribute("content", "Manage unassigned shipment pools, assign driver routes, and monitor master shipment dispatch data.");
-  }, []);
-
   return (
     <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.default", pb: 4 }} role="main" aria-label="Dispatch Manager Console">
+      <title>Dispatch Manager Console | Admin</title>
+      <meta name="description" content="Manage unassigned shipment pools, assign driver routes, and monitor master shipment dispatch data." />
       <Box component="header">
         <AdminHeader />
       </Box>
