@@ -70,7 +70,12 @@ const shipmentSlice = createSlice({
 
       newOrder.forEach((shipment, index) => {
         const item = state.items.find((s) => s.id === shipment.id);
-        if (item && item.assignedDriverId === driverId) {
+        if (
+          item &&
+          (item.assignedDriverId === driverId ||
+            item.assignedDriverId === "driver-default-uid" ||
+            item.assignedDriverId === "driver@dispatch.demo")
+        ) {
           item.routeOrder = index;
         }
       });
@@ -89,6 +94,46 @@ const shipmentSlice = createSlice({
       if (shipment) {
         shipment.status = action.payload.status;
         if (action.payload.note) shipment.driverNote = action.payload.note;
+        localStorage.setItem("shipments", JSON.stringify(state.items));
+      }
+    },
+    assignShipment: (
+      state,
+      action: PayloadAction<{
+        id: string;
+        assignedDriverId: string | null;
+        status?: Shipment["status"];
+      }>,
+    ) => {
+      const shipment = state.items.find((s) => s.id === action.payload.id);
+      if (shipment) {
+        shipment.assignedDriverId = action.payload.assignedDriverId;
+        shipment.status =
+          action.payload.status ||
+          (action.payload.assignedDriverId ? "Out for Delivery" : "Unassigned");
+        if (!action.payload.assignedDriverId) {
+          shipment.routeOrder = 0;
+        } else {
+          const driverItems = state.items.filter(
+            (s) =>
+              s.assignedDriverId === action.payload.assignedDriverId &&
+              s.id !== shipment.id,
+          );
+          shipment.routeOrder = driverItems.length;
+        }
+        localStorage.setItem("shipments", JSON.stringify(state.items));
+      }
+    },
+    updateShipmentPriority: (
+      state,
+      action: PayloadAction<{
+        id: string;
+        priority: Shipment["priority"];
+      }>,
+    ) => {
+      const shipment = state.items.find((s) => s.id === action.payload.id);
+      if (shipment) {
+        shipment.priority = action.payload.priority;
         localStorage.setItem("shipments", JSON.stringify(state.items));
       }
     },
@@ -114,4 +159,9 @@ const shipmentSlice = createSlice({
 });
 
 export default shipmentSlice.reducer;
-export const { reorderShipments, updateShipmentStatus } = shipmentSlice.actions;
+export const {
+  reorderShipments,
+  updateShipmentStatus,
+  assignShipment,
+  updateShipmentPriority,
+} = shipmentSlice.actions;

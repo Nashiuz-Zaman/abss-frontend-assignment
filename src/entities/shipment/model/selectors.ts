@@ -4,10 +4,15 @@ import type { RootState } from "../../../shared/types/redux";
 export const selectShipments = (state: RootState) => state.shipments.items;
 
 export const selectDriverShipments = createSelector(
-  [selectShipments, (_: RootState, driverId: string) => driverId],
-  (shipments, driverId) =>
+  [selectShipments, (_: RootState, driverId: string) => driverId, (state: RootState) => state.auth.user?.email || ""],
+  (shipments, driverId, driverEmail) =>
     shipments
-      .filter((s) => s.assignedDriverId === driverId)
+      .filter(
+        (s) =>
+          s.assignedDriverId === driverId ||
+          s.assignedDriverId === "driver-default-uid" ||
+          (driverEmail && s.assignedDriverId === driverEmail),
+      )
       .sort((a, b) => a.routeOrder - b.routeOrder),
 );
 

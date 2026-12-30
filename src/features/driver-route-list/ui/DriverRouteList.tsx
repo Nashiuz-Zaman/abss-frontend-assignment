@@ -39,6 +39,7 @@ import {
   reorderShipments,
   updateShipmentStatus,
 } from "../../../entities/shipment/model/slice";
+import { selectDriverShipments } from "../../../entities/shipment/model/selectors";
 import type { Shipment } from "../../../entities/shipment/model/types";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
@@ -281,9 +282,7 @@ export const DriverRouteList = () => {
     (state: RootState) => state.auth.user?.uid || "",
   );
   const shipments = useAppSelector((state: RootState) =>
-    state.shipments.items
-      .filter((s) => s.assignedDriverId === driverId)
-      .sort((a, b) => a.routeOrder - b.routeOrder),
+    selectDriverShipments(state, driverId),
   );
 
   const sensors = useSensors(

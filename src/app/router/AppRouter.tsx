@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../store";
 import { WorkspacePage } from "../../pages/workspace/ui/WorkspacePage";
 import { LoginPage } from "../../pages/login/ui/LoginPage";
+import { AdminPage } from "../../pages/admin/ui/AdminPage";
 
 const ProtectedRoute = ({
   children,
@@ -40,7 +41,7 @@ export const AppRouter = () => {
           path="/admin"
           element={
             <ProtectedRoute roles={["admin"]}>
-              <div>Admin</div>
+              <AdminPage />
             </ProtectedRoute>
           }
         />
