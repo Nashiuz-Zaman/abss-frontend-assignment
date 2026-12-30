@@ -23,60 +23,247 @@ import {
   IconButton,
   Chip,
   Collapse,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Divider,
+  Stack,
 } from "@mui/material";
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../../shared/lib/redux/hooks";
 import type { RootState } from "../../../shared/types/redux";
-import { reorderShipments } from "../../../entities/shipment/model/slice";
+import {
+  reorderShipments,
+  updateShipmentStatus,
+} from "../../../entities/shipment/model/slice";
 import type { Shipment } from "../../../entities/shipment/model/types";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 
 const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
+  const dispatch = useAppDispatch();
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: shipment.id });
   const [expanded, setExpanded] = useState(false);
+  const [failDialogOpen, setFailDialogOpen] = useState(false);
+  const [failureNote, setFailureNote] = useState("");
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
   };
 
+  const handleMarkDelivered = () => {
+    dispatch(
+      updateShipmentStatus({
+        id: shipment.id,
+        status: "Delivered",
+      }),
+    );
+  };
+
+  const handleSaveFailure = () => {
+    dispatch(
+      updateShipmentStatus({
+        id: shipment.id,
+        status: "Failed",
+        note: failureNote || "Customer unavailable",
+      }),
+    );
+    setFailDialogOpen(false);
+  };
+
+  const getStatusColor = (status: Shipment["status"]) => {
+    switch (status) {
+      case "Delivered":
+        return "success";
+      case "Failed":
+        return "error";
+      case "Out for Delivery":
+        return "warning";
+      default:
+        return "default";
+    }
+  };
+
   return (
-    <Card ref={setNodeRef} style={style} sx={{ mb: 1 }}>
-      <CardContent
+    <>
+      <Card
+        ref={setNodeRef}
+        style={style}
+        elevation={0}
         sx={{
-          display: "flex",
-          alignItems: "center",
-          p: 2,
-          "&:last-child": { pb: 2 },
+          mb: 1.5,
+          borderRadius: 3,
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
         }}
       >
-        <Box {...attributes} {...listeners} sx={{ cursor: "grab", mr: 2 }}>
-          <DragIndicatorIcon />
-        </Box>
-        <Box sx={{ flexGrow: 1 }}>
-          <Typography variant="subtitle1">
-            {shipment.trackingId} - {shipment.recipient.firstName}{" "}
-            {shipment.recipient.lastName}
-          </Typography>
-          <Typography variant="body2" color="textSecondary">
-            {shipment.recipient.address}
-          </Typography>
-        </Box>
-        <Chip label={shipment.status} size="small" sx={{ mr: 1 }} />
-        <IconButton onClick={() => setExpanded(!expanded)}>
-          <ExpandMoreIcon />
-        </IconButton>
-      </CardContent>
-      <Collapse in={expanded}>
-        <CardContent sx={{ pt: 0 }}>
-          <Typography variant="caption">
-            Items: {shipment.items.length}
-          </Typography>
+        <CardContent
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            p: 2.5,
+            "&:last-child": { pb: 2.5 },
+          }}
+        >
+          <Box
+            {...attributes}
+            {...listeners}
+            sx={{ cursor: "grab", mr: 2, color: "text.secondary" }}
+          >
+            <DragIndicatorIcon />
+          </Box>
+          <Box sx={{ flexGrow: 1 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 0.5 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                {shipment.trackingId}
+              </Typography>
+              <Chip
+                label={shipment.priority}
+                size="small"
+                variant="outlined"
+                color={
+                  shipment.priority === "Express"
+                    ? "error"
+                    : shipment.priority === "Fragile"
+                    ? "warning"
+                    : "default"
+                }
+              />
+            </Box>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {shipment.recipient.firstName} {shipment.recipient.lastName} —{" "}
+              <Box component="span" sx={{ color: "text.secondary" }}>
+                {shipment.recipient.address}, {shipment.recipient.city}
+              </Box>
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: "block" }}>
+              COD: ${shipment.codTotal.toFixed(2)}
+              {shipment.driverNote && ` • Note: ${shipment.driverNote}`}
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              mr: 1,
+            }}
+          >
+            <Chip
+              label={shipment.status}
+              size="small"
+              color={getStatusColor(shipment.status)}
+            />
+            <Button
+              size="small"
+              variant="contained"
+              color="success"
+              disabled={shipment.status === "Delivered"}
+              onClick={handleMarkDelivered}
+              sx={{ textTransform: "none", borderRadius: 2 }}
+            >
+              Deliver
+            </Button>
+            <Button
+              size="small"
+              variant="outlined"
+              color="error"
+              disabled={shipment.status === "Delivered" || shipment.status === "Failed"}
+              onClick={() => setFailDialogOpen(true)}
+              sx={{ textTransform: "none", borderRadius: 2 }}
+            >
+              Fail
+            </Button>
+          </Box>
+
+          <IconButton onClick={() => setExpanded(!expanded)}>
+            <ExpandMoreIcon />
+          </IconButton>
         </CardContent>
-      </Collapse>
-    </Card>
+
+        <Collapse in={expanded}>
+          <Divider />
+          <CardContent sx={{ py: 2.5, bgcolor: "background.default" }}>
+            <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600 }}>
+              Parcel Manifest ({shipment.items.length} items)
+            </Typography>
+            <Stack spacing={1}>
+              {shipment.items.map((item, idx) => (
+                <Box
+                  key={idx}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    bgcolor: "background.paper",
+                    p: 1.5,
+                    borderRadius: 2,
+                    border: "1px solid",
+                    borderColor: "divider",
+                  }}
+                >
+                  <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                    {item.title} <Box component="span" sx={{ color: "text.secondary" }}>x{item.quantity}</Box>
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    ${(item.price * item.quantity).toFixed(2)}
+                  </Typography>
+                </Box>
+              ))}
+            </Stack>
+          </CardContent>
+        </Collapse>
+      </Card>
+
+      <Dialog
+        open={failDialogOpen}
+        onClose={() => setFailDialogOpen(false)}
+        maxWidth="xs"
+        fullWidth
+        slotProps={{
+          paper: { sx: { borderRadius: 3, p: 1 } },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          Report Failed Delivery ({shipment.trackingId})
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Please provide a brief reason or note for why this delivery could not be completed.
+          </Typography>
+          <TextField
+            label="Failure Reason / Note"
+            value={failureNote}
+            onChange={(e) => setFailureNote(e.target.value)}
+            fullWidth
+            multiline
+            rows={3}
+            placeholder="e.g. Customer unavailable, gate locked..."
+            sx={{ mt: 1 }}
+          />
+        </DialogContent>
+        <DialogActions sx={{ p: 2, pt: 0 }}>
+          <Button onClick={() => setFailDialogOpen(false)} color="inherit" sx={{ textTransform: "none" }}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleSaveFailure}
+            variant="contained"
+            color="error"
+            sx={{ textTransform: "none", borderRadius: 2 }}
+          >
+            Save Failure Note
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 };
 
@@ -108,20 +295,48 @@ export const DriverRouteList = () => {
     }
   };
 
-  return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
-    >
-      <SortableContext
-        items={shipments.map((s) => s.id)}
-        strategy={verticalListSortingStrategy}
+  if (shipments.length === 0) {
+    return (
+      <Card
+        elevation={0}
+        sx={{
+          p: 6,
+          textAlign: "center",
+          borderRadius: 3,
+          border: "1px dashed",
+          borderColor: "divider",
+          bgcolor: "background.paper",
+        }}
       >
-        {shipments.map((shipment) => (
-          <SortableShipmentItem key={shipment.id} shipment={shipment} />
-        ))}
-      </SortableContext>
-    </DndContext>
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
+          No Assigned Stops
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          You currently have no delivery stops assigned to your route. Please contact your Dispatch Manager.
+        </Typography>
+      </Card>
+    );
+  }
+
+  return (
+    <Box>
+      <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>
+        My Assigned Route Sequence (Drag & Drop to Reorder)
+      </Typography>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={shipments.map((s) => s.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          {shipments.map((shipment) => (
+            <SortableShipmentItem key={shipment.id} shipment={shipment} />
+          ))}
+        </SortableContext>
+      </DndContext>
+    </Box>
   );
 };
