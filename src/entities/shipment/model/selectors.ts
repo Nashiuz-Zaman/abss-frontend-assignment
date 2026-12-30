@@ -11,6 +11,7 @@ export const selectDriverShipments = createSelector(
         (s) =>
           s.assignedDriverId === driverId ||
           s.assignedDriverId === "driver-default-uid" ||
+          s.assignedDriverId === "driver@dispatch.demo" ||
           (driverEmail && s.assignedDriverId === driverEmail),
       )
       .sort((a, b) => a.routeOrder - b.routeOrder),

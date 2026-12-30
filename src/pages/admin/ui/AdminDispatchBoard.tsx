@@ -1,15 +1,20 @@
 import { useState } from "react";
-import { Box, Paper, Typography, Chip, Stack, Divider, Grid } from "@mui/material";
-import { useAppDispatch, useAppSelector } from "../../../shared/lib/redux/hooks";
-import { assignShipment, reorderShipments, reorderUnassignedShipments } from "../../../entities/shipment/model/slice";
-import type { Shipment } from "../../../entities/shipment/model/types";
+import {
+  Box,
+  Paper,
+  Typography,
+  Chip,
+  Stack,
+  Divider,
+  Grid,
+} from "@mui/material";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import {
   DndContext,
   DragOverlay,
   useDroppable,
   closestCenter,
-  pointerWithin,
+  rectIntersection,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -26,9 +31,96 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import {
+  useAppDispatch,
+  useAppSelector,
+} from "../../../shared/lib/redux/hooks";
+import {
+  assignShipment,
+  reorderShipments,
+  reorderUnassignedShipments,
+} from "../../../entities/shipment/model/slice";
+import type { Shipment } from "../../../entities/shipment/model/types";
 
-const SortableDispatchItem = ({ shipment, containerId }: { shipment: Shipment; containerId: string }) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+type ContainerId = "unassigned" | "active";
+
+const UNASSIGNED_DROP_ID = "unassigned-container";
+const ACTIVE_DROP_ID = "active-container";
+const DEFAULT_DRIVER_UID = "driver-default-uid";
+
+interface DispatchCardProps {
+  shipment: Shipment;
+  containerId: ContainerId;
+}
+
+const DispatchCard = ({ shipment, containerId }: DispatchCardProps) => (
+  <Paper
+    elevation={0}
+    sx={{
+      p: 2,
+      borderRadius: 2,
+      border: "1px solid",
+      borderColor: "divider",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 2,
+      bgcolor: "background.paper",
+      cursor: "default",
+    }}
+  >
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
+      <Box
+        component="span"
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          color: "text.secondary",
+        }}
+      >
+        <DragIndicatorIcon fontSize="small" />
+      </Box>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="subtitle2" noWrap sx={{ fontWeight: 600 }}>
+          {shipment.trackingId} • {shipment.recipient.firstName}{" "}
+          {shipment.recipient.lastName}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" noWrap>
+          {shipment.recipient.address}, {shipment.recipient.city}
+        </Typography>
+      </Box>
+    </Box>
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
+      <Chip
+        label={
+          containerId === "unassigned" ? shipment.priority : shipment.status
+        }
+        size="small"
+        color={
+          containerId === "unassigned"
+            ? shipment.priority === "Fragile"
+              ? "error"
+              : shipment.priority === "Express"
+                ? "warning"
+                : "default"
+            : shipment.status === "Delivered"
+              ? "success"
+              : "info"
+        }
+      />
+    </Box>
+  </Paper>
+);
+
+const SortableDispatchItem = ({ shipment, containerId }: DispatchCardProps) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: shipment.id,
     data: { containerId, shipment },
   });
@@ -40,67 +132,181 @@ const SortableDispatchItem = ({ shipment, containerId }: { shipment: Shipment; c
   };
 
   return (
+    <Box ref={setNodeRef} style={style} role="listitem">
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2,
+          borderRadius: 2,
+          border: "1px solid",
+          borderColor: "divider",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
+          bgcolor: "background.paper",
+          cursor: "default",
+        }}
+      >
+        <Box
+          sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}
+        >
+          <Box
+            {...attributes}
+            {...listeners}
+            role="button"
+            aria-label={`Drag shipment ${shipment.trackingId}`}
+            tabIndex={0}
+            sx={{
+              cursor: "grab",
+              display: "flex",
+              alignItems: "center",
+              color: "text.secondary",
+              outline: "none",
+              "&:active": { cursor: "grabbing" },
+            }}
+          >
+            <DragIndicatorIcon fontSize="small" />
+          </Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="subtitle2" noWrap sx={{ fontWeight: 600 }}>
+              {shipment.trackingId} • {shipment.recipient.firstName}{" "}
+              {shipment.recipient.lastName}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" noWrap>
+              {shipment.recipient.address}, {shipment.recipient.city}
+            </Typography>
+          </Box>
+        </Box>
+        <Box
+          sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}
+        >
+          <Chip
+            label={
+              containerId === "unassigned" ? shipment.priority : shipment.status
+            }
+            size="small"
+            color={
+              containerId === "unassigned"
+                ? shipment.priority === "Fragile"
+                  ? "error"
+                  : shipment.priority === "Express"
+                    ? "warning"
+                    : "default"
+                : shipment.status === "Delivered"
+                  ? "success"
+                  : "info"
+            }
+          />
+        </Box>
+      </Paper>
+    </Box>
+  );
+};
+
+interface DroppablePoolProps {
+  id: string;
+  containerId: ContainerId;
+  headingId: string;
+  title: string;
+  countColor: "warning" | "success";
+  emptyText: string;
+  shipments: Shipment[];
+}
+
+const DroppablePool = ({
+  id,
+  containerId,
+  headingId,
+  title,
+  countColor,
+  emptyText,
+  shipments,
+}: DroppablePoolProps) => {
+  const { setNodeRef, isOver } = useDroppable({
+    id,
+    data: { containerId },
+  });
+
+  return (
     <Paper
       ref={setNodeRef}
-      style={style}
+      id={id}
       elevation={0}
       sx={{
-        p: 2,
-        borderRadius: 2,
+        p: 3,
+        borderRadius: 3,
         border: "1px solid",
-        borderColor: "divider",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 2,
-        bgcolor: "background.paper",
-        cursor: "default",
+        borderColor: isOver ? "primary.main" : "divider",
+        bgcolor: isOver ? "action.hover" : "background.paper",
+        minHeight: 350,
+        maxHeight: 450,
+        overflowY: "auto",
+        transition: "border-color 150ms ease, background-color 150ms ease",
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
-        <Box
-          {...attributes}
-          {...listeners}
-          role="button"
-          aria-label={`Drag shipment ${shipment.trackingId}`}
-          tabIndex={0}
-          sx={{
-            cursor: "grab",
-            display: "flex",
-            alignItems: "center",
-            color: "text.secondary",
-            outline: "none",
-            "&:active": { cursor: "grabbing" },
-          }}
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2,
+        }}
+      >
+        <Typography
+          id={headingId}
+          variant="subtitle1"
+          component="h3"
+          sx={{ fontWeight: 600 }}
         >
-          <DragIndicatorIcon fontSize="small" />
-        </Box>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography variant="subtitle2" noWrap sx={{ fontWeight: 600 }}>
-            {shipment.trackingId} • {shipment.recipient.firstName} {shipment.recipient.lastName}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>
-            {shipment.recipient.address}, {shipment.recipient.city}
-          </Typography>
-        </Box>
-      </Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
+          {title}
+        </Typography>
         <Chip
-          label={containerId === "unassigned" ? shipment.priority : shipment.status}
+          label={shipments.length}
+          color={countColor}
           size="small"
-          color={
-            containerId === "unassigned"
-              ? shipment.priority === "Fragile"
-                ? "error"
-                : shipment.priority === "Express"
-                ? "warning"
-                : "default"
-              : shipment.status === "Delivered"
-              ? "success"
-              : "info"
-          }
+          aria-live="polite"
+          aria-atomic="true"
         />
       </Box>
+      <Divider sx={{ mb: 2 }} />
+      {shipments.length === 0 ? (
+        <Box
+          sx={{
+            minHeight: 240,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            border: "1px dashed",
+            borderColor: isOver ? "primary.main" : "divider",
+            borderRadius: 2,
+            px: 2,
+          }}
+        >
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ textAlign: "center" }}
+          >
+            {emptyText}
+          </Typography>
+        </Box>
+      ) : (
+        <SortableContext
+          items={shipments.map((s) => s.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          <Stack spacing={2} role="list" aria-label={`${title} list`}>
+            {shipments.map((shipment) => (
+              <SortableDispatchItem
+                key={shipment.id}
+                shipment={shipment}
+                containerId={containerId}
+              />
+            ))}
+          </Stack>
+        </SortableContext>
+      )}
     </Paper>
   );
 };
@@ -108,44 +314,62 @@ const SortableDispatchItem = ({ shipment, containerId }: { shipment: Shipment; c
 export const AdminDispatchBoard = () => {
   const dispatch = useAppDispatch();
   const shipments = useAppSelector((state) => state.shipments.items);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const targetDriverId = DEFAULT_DRIVER_UID;
 
-  const { setNodeRef: setUnassignedDropRef } = useDroppable({
-    id: "unassigned-container",
-  });
-  const { setNodeRef: setActiveDropRef } = useDroppable({
-    id: "active-container",
-  });
+  const [activeId, setActiveId] = useState<string | null>(null);
 
   const unassignedPool = shipments
     .filter((s) => s.status === "Unassigned" || !s.assignedDriverId)
     .sort((a, b) => a.routeOrder - b.routeOrder);
 
   const activeQueue = shipments
-    .filter((s) => s.status !== "Unassigned" && s.assignedDriverId)
+    .filter((s) => s.status !== "Unassigned" && Boolean(s.assignedDriverId))
     .sort((a, b) => a.routeOrder - b.routeOrder);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 5,
-      },
+      activationConstraint: { distance: 5 },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   const collisionDetectionStrategy: CollisionDetection = (args) => {
-    const pointerCollisions = pointerWithin(args);
-    if (pointerCollisions.length > 0) {
-      return pointerCollisions;
+    const rectIntersections = rectIntersection(args);
+    if (rectIntersections.length > 0) {
+      return rectIntersections;
     }
     return closestCenter(args);
   };
 
+  const resolveContainer = (
+    id: string,
+    dataContainerId?: unknown,
+    fallbackItem?: Shipment,
+  ): ContainerId | null => {
+    if (dataContainerId === "unassigned" || dataContainerId === "active") {
+      return dataContainerId;
+    }
+    if (id === UNASSIGNED_DROP_ID) return "unassigned";
+    if (id === ACTIVE_DROP_ID) return "active";
+    if (unassignedPool.some((s) => s.id === id)) return "unassigned";
+    if (activeQueue.some((s) => s.id === id)) return "active";
+    if (fallbackItem) {
+      return fallbackItem.status === "Unassigned" ||
+        !fallbackItem.assignedDriverId
+        ? "unassigned"
+        : "active";
+    }
+    return null;
+  };
+
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(String(event.active.id));
+  };
+
+  const handleDragCancel = () => {
+    setActiveId(null);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -160,165 +384,172 @@ export const AdminDispatchBoard = () => {
     const activeItem = shipments.find((s) => s.id === activeIdStr);
     if (!activeItem) return;
 
-    const isSourceUnassigned = activeItem.status === "Unassigned" || !activeItem.assignedDriverId;
-    const targetContainer = over.data.current?.containerId as string | undefined;
+    const sourceContainer = resolveContainer(
+      activeIdStr,
+      active.data.current?.containerId,
+      activeItem,
+    );
+    const targetContainer = resolveContainer(
+      overIdStr,
+      over.data.current?.containerId,
+    );
 
-    const isOverUnassigned =
-      targetContainer === "unassigned" ||
-      unassignedPool.some((s) => s.id === overIdStr) ||
-      overIdStr === "unassigned-container";
-    const isOverActive =
-      targetContainer === "active" ||
-      activeQueue.some((s) => s.id === overIdStr) ||
-      overIdStr === "active-container";
+    if (!sourceContainer || !targetContainer) return;
 
-    if (isSourceUnassigned && isOverActive) {
+    if (sourceContainer === "unassigned" && targetContainer === "active") {
+      const updatedActiveItem: Shipment = {
+        ...activeItem,
+        assignedDriverId: targetDriverId,
+        status: "Out for Delivery",
+      };
+
+      const filteredActive = activeQueue.filter((s) => s.id !== activeIdStr);
+      const overIndex = filteredActive.findIndex((s) => s.id === overIdStr);
+      const nextActive =
+        overIndex !== -1
+          ? [
+              ...filteredActive.slice(0, overIndex),
+              updatedActiveItem,
+              ...filteredActive.slice(overIndex),
+            ]
+          : [...filteredActive, updatedActiveItem];
+
       dispatch(
         assignShipment({
           id: activeIdStr,
-          assignedDriverId: "driver-default-uid",
+          assignedDriverId: targetDriverId,
           status: "Out for Delivery",
-        })
+        }),
       );
-      const overIndex = activeQueue.findIndex((s) => s.id === overIdStr);
-      const updatedActive = [...activeQueue];
-      const activeIdx = updatedActive.findIndex((s) => s.id === activeIdStr);
-      if (activeIdx !== -1) updatedActive.splice(activeIdx, 1);
+      dispatch(
+        reorderShipments({ driverId: targetDriverId, newOrder: nextActive }),
+      );
+      return;
+    }
 
-      if (overIndex !== -1) {
-        updatedActive.splice(overIndex, 0, activeItem);
-      } else {
-        updatedActive.push(activeItem);
-      }
-      dispatch(reorderShipments({ driverId: "driver-default-uid", newOrder: updatedActive }));
-    } else if (!isSourceUnassigned && isOverUnassigned) {
+    if (sourceContainer === "active" && targetContainer === "unassigned") {
+      const updatedUnassignedItem: Shipment = {
+        ...activeItem,
+        assignedDriverId: null,
+        status: "Unassigned",
+      };
+
+      const filteredUnassigned = unassignedPool.filter(
+        (s) => s.id !== activeIdStr,
+      );
+      const overIndex = filteredUnassigned.findIndex((s) => s.id === overIdStr);
+      const nextUnassigned =
+        overIndex !== -1
+          ? [
+              ...filteredUnassigned.slice(0, overIndex),
+              updatedUnassignedItem,
+              ...filteredUnassigned.slice(overIndex),
+            ]
+          : [...filteredUnassigned, updatedUnassignedItem];
+
       dispatch(
         assignShipment({
           id: activeIdStr,
           assignedDriverId: null,
           status: "Unassigned",
-        })
+        }),
       );
-      const overIndex = unassignedPool.findIndex((s) => s.id === overIdStr);
-      const updatedUnassigned = [...unassignedPool];
-      const activeIdx = updatedUnassigned.findIndex((s) => s.id === activeIdStr);
-      if (activeIdx !== -1) updatedUnassigned.splice(activeIdx, 1);
+      dispatch(reorderUnassignedShipments({ newOrder: nextUnassigned }));
+      return;
+    }
 
-      if (overIndex !== -1) {
-        updatedUnassigned.splice(overIndex, 0, activeItem);
-      } else {
-        updatedUnassigned.push(activeItem);
-      }
-      dispatch(reorderUnassignedShipments({ newOrder: updatedUnassigned }));
-    } else if (isSourceUnassigned && isOverUnassigned) {
+    if (sourceContainer === "unassigned" && targetContainer === "unassigned") {
       const oldIndex = unassignedPool.findIndex((s) => s.id === activeIdStr);
       const newIndex = unassignedPool.findIndex((s) => s.id === overIdStr);
       if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-        const newOrder = arrayMove(unassignedPool, oldIndex, newIndex);
-        dispatch(reorderUnassignedShipments({ newOrder }));
+        const nextOrder = arrayMove(unassignedPool, oldIndex, newIndex);
+        dispatch(reorderUnassignedShipments({ newOrder: nextOrder }));
       }
-    } else if (!isSourceUnassigned && isOverActive) {
+      return;
+    }
+
+    if (sourceContainer === "active" && targetContainer === "active") {
       const oldIndex = activeQueue.findIndex((s) => s.id === activeIdStr);
       const newIndex = activeQueue.findIndex((s) => s.id === overIdStr);
       if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-        const newOrder = arrayMove(activeQueue, oldIndex, newIndex);
-        dispatch(reorderShipments({ driverId: "driver-default-uid", newOrder }));
+        const nextOrder = arrayMove(activeQueue, oldIndex, newIndex);
+        dispatch(
+          reorderShipments({ driverId: targetDriverId, newOrder: nextOrder }),
+        );
       }
     }
   };
 
+  const activeShipment = activeId
+    ? shipments.find((s) => s.id === activeId)
+    : undefined;
+  const activeContainer: ContainerId =
+    activeShipment &&
+    (activeShipment.status === "Unassigned" || !activeShipment.assignedDriverId)
+      ? "unassigned"
+      : "active";
+
   return (
-    <Box component="section" aria-labelledby="dispatch-center-heading" sx={{ mb: 4 }}>
-      <Typography id="dispatch-center-heading" variant="h6" component="h2" sx={{ fontWeight: 700, mb: 2 }}>
-        Dispatcher Control Center • Drag shipments between pool and driver queue to assign/unassign or reorder.
+    <Box
+      component="section"
+      aria-labelledby="dispatch-center-heading"
+      sx={{ mb: 4 }}
+    >
+      <Typography
+        id="dispatch-center-heading"
+        variant="h6"
+        component="h2"
+        sx={{ fontWeight: 700, mb: 2 }}
+      >
+        Dispatcher Control Center • Drag shipments between pool and driver queue
+        to assign/unassign or reorder.
       </Typography>
-      <DndContext sensors={sensors} collisionDetection={collisionDetectionStrategy} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={collisionDetectionStrategy}
+        onDragStart={handleDragStart}
+        onDragCancel={handleDragCancel}
+        onDragEnd={handleDragEnd}
+      >
         <Grid container spacing={3}>
-          {/* Unassigned Pool */}
-          <Grid size={{ xs: 12, md: 6 }} component="section" aria-labelledby="unassigned-pool-heading">
-            <Paper
-              ref={setUnassignedDropRef}
-              id="unassigned-container"
-              elevation={0}
-              sx={{
-                p: 3,
-                borderRadius: 3,
-                border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.paper",
-                minHeight: 350,
-                maxHeight: 450,
-                overflowY: "auto",
-              }}
-            >
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-                <Typography id="unassigned-pool-heading" variant="subtitle1" component="h3" sx={{ fontWeight: 600 }}>
-                  Unassigned Shipments Pool
-                </Typography>
-                <Chip label={unassignedPool.length} color="warning" size="small" aria-live="polite" aria-atomic="true" />
-              </Box>
-              <Divider sx={{ mb: 2 }} />
-              {unassignedPool.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center", py: 6 }}>
-                  All shipments have been assigned. Drag shipments here to unassign.
-                </Typography>
-              ) : (
-                <SortableContext items={unassignedPool.map((s) => s.id)} strategy={verticalListSortingStrategy}>
-                  <Stack spacing={2} role="list" aria-label="Unassigned shipments list">
-                    {unassignedPool.map((shipment: Shipment) => (
-                      <SortableDispatchItem key={shipment.id} shipment={shipment} containerId="unassigned" />
-                    ))}
-                  </Stack>
-                </SortableContext>
-              )}
-            </Paper>
+          <Grid
+            size={{ xs: 12, md: 6 }}
+            component="section"
+            aria-labelledby="unassigned-pool-heading"
+          >
+            <DroppablePool
+              id={UNASSIGNED_DROP_ID}
+              containerId="unassigned"
+              headingId="unassigned-pool-heading"
+              title="Unassigned Shipments Pool"
+              countColor="warning"
+              emptyText="All shipments have been assigned. Drag shipments here to unassign."
+              shipments={unassignedPool}
+            />
           </Grid>
 
-          {/* Active Driver Queue */}
-          <Grid size={{ xs: 12, md: 6 }} component="section" aria-labelledby="active-queue-heading">
-            <Paper
-              ref={setActiveDropRef}
-              id="active-container"
-              elevation={0}
-              sx={{
-                p: 3,
-                borderRadius: 3,
-                border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "background.paper",
-                minHeight: 350,
-                maxHeight: 450,
-                overflowY: "auto",
-              }}
-            >
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-                <Typography id="active-queue-heading" variant="subtitle1" component="h3" sx={{ fontWeight: 600 }}>
-                  Active Driver Queue (driver@dispatch.demo)
-                </Typography>
-                <Chip label={activeQueue.length} color="success" size="small" aria-live="polite" aria-atomic="true" />
-              </Box>
-              <Divider sx={{ mb: 2 }} />
-              {activeQueue.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center", py: 6 }}>
-                  No active shipments assigned. Drag shipments here from the pool to assign.
-                </Typography>
-              ) : (
-                <SortableContext items={activeQueue.map((s) => s.id)} strategy={verticalListSortingStrategy}>
-                  <Stack spacing={2} role="list" aria-label="Active driver queue shipments list">
-                    {activeQueue.map((shipment: Shipment) => (
-                      <SortableDispatchItem key={shipment.id} shipment={shipment} containerId="active" />
-                    ))}
-                  </Stack>
-                </SortableContext>
-              )}
-            </Paper>
+          <Grid
+            size={{ xs: 12, md: 6 }}
+            component="section"
+            aria-labelledby="active-queue-heading"
+          >
+            <DroppablePool
+              id={ACTIVE_DROP_ID}
+              containerId="active"
+              headingId="active-queue-heading"
+              title="Active Driver Queue (driver@dispatch.demo)"
+              countColor="success"
+              emptyText="No active shipments assigned. Drag shipments here from the pool to assign."
+              shipments={activeQueue}
+            />
           </Grid>
         </Grid>
+
         <DragOverlay>
-          {activeId ? (
-            <SortableDispatchItem
-              shipment={shipments.find((s) => s.id === activeId)!}
-              containerId={unassignedPool.some((s) => s.id === activeId) ? "unassigned" : "active"}
+          {activeShipment ? (
+            <DispatchCard
+              shipment={activeShipment}
+              containerId={activeContainer}
             />
           ) : null}
         </DragOverlay>
