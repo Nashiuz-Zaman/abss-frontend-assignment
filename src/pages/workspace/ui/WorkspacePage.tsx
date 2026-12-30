@@ -11,7 +11,10 @@ export const WorkspacePage = () => {
         name="description"
         content="Manage assigned routes, active shipments, and delivery metrics in your driver workspace dashboard."
       />
-      <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.default", pb: 4 }}>
+      <Box
+        component="main"
+        sx={{ minHeight: "100vh", bgcolor: "background.default", pb: 4 }}
+      >
         <WorkspaceHeader />
         <Container maxWidth="lg" sx={{ my: 3 }}>
           <WorkspaceKPI />

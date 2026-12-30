@@ -370,7 +370,9 @@ export const AdminDispatchBoard = () => {
     setActiveId(id);
     const item = shipments.find((s) => s.id === id);
     if (item) {
-      setAnnouncement(`Grabbed shipment ${item.trackingId}. Use arrow keys to reorder or move between container pools, Space or Enter to drop, Escape to cancel.`);
+      setAnnouncement(
+        `Grabbed shipment ${item.trackingId}. Use arrow keys to reorder or move between container pools, Space or Enter to drop, Escape to cancel.`,
+      );
     }
   };
 
@@ -434,7 +436,9 @@ export const AdminDispatchBoard = () => {
       dispatch(
         reorderShipments({ driverId: targetDriverId, newOrder: nextActive }),
       );
-      setAnnouncement(`Assigned shipment ${activeItem.trackingId} to active driver queue.`);
+      setAnnouncement(
+        `Assigned shipment ${activeItem.trackingId} to active driver queue.`,
+      );
       return;
     }
 
@@ -466,7 +470,9 @@ export const AdminDispatchBoard = () => {
         }),
       );
       dispatch(reorderUnassignedShipments({ newOrder: nextUnassigned }));
-      setAnnouncement(`Unassigned shipment ${activeItem.trackingId} back to unassigned pool.`);
+      setAnnouncement(
+        `Unassigned shipment ${activeItem.trackingId} back to unassigned pool.`,
+      );
       return;
     }
 
@@ -476,7 +482,9 @@ export const AdminDispatchBoard = () => {
       if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
         const nextOrder = arrayMove(unassignedPool, oldIndex, newIndex);
         dispatch(reorderUnassignedShipments({ newOrder: nextOrder }));
-        setAnnouncement(`Reordered unassigned shipment ${activeItem.trackingId}.`);
+        setAnnouncement(
+          `Reordered unassigned shipment ${activeItem.trackingId}.`,
+        );
       }
       return;
     }
@@ -549,7 +557,8 @@ export const AdminDispatchBoard = () => {
           border: 0,
         }}
       >
-        Drag shipments between pool and driver queue to assign, unassign, or reorder.
+        Drag shipments between pool and driver queue to assign, unassign, or
+        reorder.
       </Box>
       <DndContext
         sensors={sensors}
