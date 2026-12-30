@@ -115,6 +115,9 @@ export const AdminShipmentTable = () => {
           </Select>
         </FormControl>
       </Stack>
+      <Box component="span" sx={{ position: "absolute", width: 1, height: 1, p: 0, m: -1, overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }} aria-live="polite" aria-atomic="true">
+        Showing {filteredShipments.length} of {shipments.length} shipments matching filters.
+      </Box>
 
       {/* Table */}
       <TableContainer sx={{ maxHeight: 600, overflowX: "auto" }}>

@@ -317,6 +317,7 @@ export const AdminDispatchBoard = () => {
   const targetDriverId = DEFAULT_DRIVER_UID;
 
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
 
   const unassignedPool = shipments
     .filter((s) => s.status === "Unassigned" || !s.assignedDriverId)
@@ -365,18 +366,27 @@ export const AdminDispatchBoard = () => {
   };
 
   const handleDragStart = (event: DragStartEvent) => {
-    setActiveId(String(event.active.id));
+    const id = String(event.active.id);
+    setActiveId(id);
+    const item = shipments.find((s) => s.id === id);
+    if (item) {
+      setAnnouncement(`Grabbed shipment ${item.trackingId}. Use arrow keys to reorder or move between container pools, Space or Enter to drop, Escape to cancel.`);
+    }
   };
 
   const handleDragCancel = () => {
     setActiveId(null);
+    setAnnouncement("Drag cancelled.");
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveId(null);
 
-    if (!over) return;
+    if (!over) {
+      setAnnouncement("Drag cancelled.");
+      return;
+    }
 
     const activeIdStr = String(active.id);
     const overIdStr = String(over.id);
@@ -424,6 +434,7 @@ export const AdminDispatchBoard = () => {
       dispatch(
         reorderShipments({ driverId: targetDriverId, newOrder: nextActive }),
       );
+      setAnnouncement(`Assigned shipment ${activeItem.trackingId} to active driver queue.`);
       return;
     }
 
@@ -455,6 +466,7 @@ export const AdminDispatchBoard = () => {
         }),
       );
       dispatch(reorderUnassignedShipments({ newOrder: nextUnassigned }));
+      setAnnouncement(`Unassigned shipment ${activeItem.trackingId} back to unassigned pool.`);
       return;
     }
 
@@ -464,6 +476,7 @@ export const AdminDispatchBoard = () => {
       if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
         const nextOrder = arrayMove(unassignedPool, oldIndex, newIndex);
         dispatch(reorderUnassignedShipments({ newOrder: nextOrder }));
+        setAnnouncement(`Reordered unassigned shipment ${activeItem.trackingId}.`);
       }
       return;
     }
@@ -476,6 +489,7 @@ export const AdminDispatchBoard = () => {
         dispatch(
           reorderShipments({ driverId: targetDriverId, newOrder: nextOrder }),
         );
+        setAnnouncement(`Reordered active shipment ${activeItem.trackingId}.`);
       }
     }
   };
@@ -501,9 +515,42 @@ export const AdminDispatchBoard = () => {
         component="h2"
         sx={{ fontWeight: 700, mb: 2 }}
       >
-        Dispatcher Control Center • Drag shipments between pool and driver queue
-        to assign/unassign or reorder.
+        Dispatcher Control Center
       </Typography>
+      <Box
+        component="p"
+        sx={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          p: 0,
+          m: -1,
+          overflow: "hidden",
+          clip: "rect(0, 0, 0, 0)",
+          whiteSpace: "nowrap",
+          border: 0,
+        }}
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {announcement}
+      </Box>
+      <Box
+        component="p"
+        sx={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          p: 0,
+          m: -1,
+          overflow: "hidden",
+          clip: "rect(0, 0, 0, 0)",
+          whiteSpace: "nowrap",
+          border: 0,
+        }}
+      >
+        Drag shipments between pool and driver queue to assign, unassign, or reorder.
+      </Box>
       <DndContext
         sensors={sensors}
         collisionDetection={collisionDetectionStrategy}

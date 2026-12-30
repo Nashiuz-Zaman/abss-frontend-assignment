@@ -33,7 +33,10 @@ import {
   Stack,
 } from "@mui/material";
 import { useState } from "react";
-import { useAppDispatch, useAppSelector } from "../../../shared/lib/redux/hooks";
+import {
+  useAppDispatch,
+  useAppSelector,
+} from "../../../shared/lib/redux/hooks";
 import type { RootState } from "../../../shared/types/redux";
 import {
   reorderShipments,
@@ -118,12 +121,20 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
             role="button"
             aria-label={`Reorder delivery stop ${shipment.trackingId}`}
             tabIndex={0}
-            sx={{ cursor: "grab", mr: 2, color: "text.secondary", outline: "none", "&:focus-visible": { ring: 2, ringColor: "primary.main" } }}
+            sx={{
+              cursor: "grab",
+              mr: 2,
+              color: "text.secondary",
+              outline: "none",
+              "&:focus-visible": { ring: 2, ringColor: "primary.main" },
+            }}
           >
             <DragIndicatorIcon />
           </Box>
           <Box sx={{ flexGrow: 1 }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 0.5 }}>
+            <Box
+              sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 0.5 }}
+            >
               <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                 {shipment.trackingId}
               </Typography>
@@ -135,8 +146,8 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
                   shipment.priority === "Express"
                     ? "error"
                     : shipment.priority === "Fragile"
-                    ? "warning"
-                    : "default"
+                      ? "warning"
+                      : "default"
                 }
               />
             </Box>
@@ -146,7 +157,11 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
                 {shipment.recipient.address}, {shipment.recipient.city}
               </Box>
             </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: "block" }}>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ mt: 0.5, display: "block" }}
+            >
               COD: ${shipment.codTotal.toFixed(2)}
               {shipment.driverNote && ` • Note: ${shipment.driverNote}`}
             </Typography>
@@ -180,7 +195,9 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
               size="small"
               variant="outlined"
               color="error"
-              disabled={shipment.status === "Delivered" || shipment.status === "Failed"}
+              disabled={
+                shipment.status === "Delivered" || shipment.status === "Failed"
+              }
               onClick={() => setFailDialogOpen(true)}
               aria-label={`Report shipment ${shipment.trackingId} as failed`}
               sx={{ textTransform: "none", borderRadius: 2 }}
@@ -219,7 +236,10 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
                   }}
                 >
                   <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                    {item.title} <Box component="span" sx={{ color: "text.secondary" }}>x{item.quantity}</Box>
+                    {item.title}{" "}
+                    <Box component="span" sx={{ color: "text.secondary" }}>
+                      x{item.quantity}
+                    </Box>
                   </Typography>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     ${(item.price * item.quantity).toFixed(2)}
@@ -245,7 +265,8 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
         </DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Please provide a brief reason or note for why this delivery could not be completed.
+            Please provide a brief reason or note for why this delivery could
+            not be completed.
           </Typography>
           <TextField
             label="Failure Reason / Note"
@@ -259,7 +280,11 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
           />
         </DialogContent>
         <DialogActions sx={{ p: 2, pt: 0 }}>
-          <Button onClick={() => setFailDialogOpen(false)} color="inherit" sx={{ textTransform: "none" }}>
+          <Button
+            onClick={() => setFailDialogOpen(false)}
+            color="inherit"
+            sx={{ textTransform: "none" }}
+          >
             Cancel
           </Button>
           <Button
@@ -319,7 +344,8 @@ export const DriverRouteList = () => {
           No Assigned Stops
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          You currently have no delivery stops assigned to your route. Please contact your Dispatch Manager.
+          You currently have no delivery stops assigned to your route. Please
+          contact your Dispatch Manager.
         </Typography>
       </Card>
     );

@@ -39,10 +39,10 @@ export const AdminHeader = () => {
         aria-label="Admin Navigation Bar"
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0, flexGrow: 1 }}>
-          <LocalShippingIcon color="primary" sx={{ fontSize: { xs: 24, sm: 28 }, flexShrink: 0 }} />
+          <LocalShippingIcon color="primary" aria-hidden="true" sx={{ fontSize: { xs: 24, sm: 28 }, flexShrink: 0 }} />
           <Typography
             variant="h6"
-            component="h1"
+            component="div"
             sx={{
               fontWeight: 700,
               letterSpacing: "-0.5px",
@@ -65,7 +65,7 @@ export const AdminHeader = () => {
         {user && (
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, sm: 2.5 }, flexShrink: 0 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
-              <AccountCircleIcon color="action" sx={{ flexShrink: 0 }} />
+              <AccountCircleIcon color="action" aria-hidden="true" sx={{ flexShrink: 0 }} />
               <Typography
                 variant="body2"
                 sx={{ fontWeight: 500, display: { xs: "none", sm: "block" }, minWidth: 0 }}
