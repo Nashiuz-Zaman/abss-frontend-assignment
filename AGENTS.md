@@ -4,7 +4,6 @@
 
 ## Token & Tool Economy (CRITICAL)
 
-- **Never** read entire files over 150 lines. Use `grep` first, then `read` with `offset` and `limit`.
 - **On-Demand Skills:** Load skill files only when a task explicitly matches their domain. Do not preload, scan, or read unrelated skills.
 - **Never** read lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`), `node_modules/`, `dist/`, `build/`, or generated/binary files.
 - No speculative exploration. If the user names a file, edit only that file and its direct imports.
