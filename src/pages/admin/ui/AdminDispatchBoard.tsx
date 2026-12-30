@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Box, Paper, Typography, Chip, Stack, Divider, Grid } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../../../shared/lib/redux/hooks";
 import { assignShipment, reorderShipments, reorderUnassignedShipments } from "../../../entities/shipment/model/slice";
@@ -5,12 +6,15 @@ import type { Shipment } from "../../../entities/shipment/model/types";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import {
   DndContext,
+  DragOverlay,
+  useDroppable,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DragStartEvent,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -102,6 +106,14 @@ const SortableDispatchItem = ({ shipment, containerId }: { shipment: Shipment; c
 export const AdminDispatchBoard = () => {
   const dispatch = useAppDispatch();
   const shipments = useAppSelector((state) => state.shipments.items);
+  const [activeId, setActiveId] = useState<string | null>(null);
+
+  const { setNodeRef: setUnassignedDropRef } = useDroppable({
+    id: "unassigned-container",
+  });
+  const { setNodeRef: setActiveDropRef } = useDroppable({
+    id: "active-container",
+  });
 
   const unassignedPool = shipments
     .filter((s) => s.status === "Unassigned" || !s.assignedDriverId)
@@ -122,12 +134,13 @@ export const AdminDispatchBoard = () => {
     })
   );
 
-  const handleDragStart = () => {
-    // Drag started
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(String(event.active.id));
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    setActiveId(null);
 
     if (!over) return;
 
@@ -203,6 +216,7 @@ export const AdminDispatchBoard = () => {
           {/* Unassigned Pool */}
           <Grid size={{ xs: 12, md: 6 }} component="section" aria-labelledby="unassigned-pool-heading">
             <Paper
+              ref={setUnassignedDropRef}
               id="unassigned-container"
               elevation={0}
               sx={{
@@ -242,6 +256,7 @@ export const AdminDispatchBoard = () => {
           {/* Active Driver Queue */}
           <Grid size={{ xs: 12, md: 6 }} component="section" aria-labelledby="active-queue-heading">
             <Paper
+              ref={setActiveDropRef}
               id="active-container"
               elevation={0}
               sx={{
@@ -278,6 +293,14 @@ export const AdminDispatchBoard = () => {
             </Paper>
           </Grid>
         </Grid>
+        <DragOverlay>
+          {activeId ? (
+            <SortableDispatchItem
+              shipment={shipments.find((s) => s.id === activeId)!}
+              containerId={unassignedPool.some((s) => s.id === activeId) ? "unassigned" : "active"}
+            />
+          ) : null}
+        </DragOverlay>
       </DndContext>
     </Box>
   );
