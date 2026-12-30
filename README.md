@@ -2,6 +2,11 @@
 
 A single-page React application built with TypeScript, Material UI (MUI), Redux Toolkit (RTK), and Firebase Authentication. It models a last-mile delivery dispatch workflow connecting two operational roles: **Dispatch Manager (Admin)** and **Delivery Driver (Normal User / Driver)**.
 
+## Live Demo & Repository
+
+- **Live Preview:** https://abss-frontend-assignment.vercel.app
+- **GitHub Repository:** https://github.com/Nashiuz-Zaman/abss-frontend-assignment
+
 ---
 
 ## Features & Capabilities
@@ -60,8 +65,8 @@ src/
 
 ### 2. Clone and Install Dependencies
 ```bash
-git clone <repository-url>
-cd abss-tech
+git clone https://github.com/Nashiuz-Zaman/abss-frontend-assignment.git
+cd abss-frontend-assignment
 npm install
 ```
 
