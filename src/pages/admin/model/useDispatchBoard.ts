@@ -22,6 +22,7 @@ import {
   planDispatchDrop,
 } from "./dispatchBoard";
 
+// Hook wiring dnd-kit events to the dispatch board's drop planner and Redux.
 export const useDispatchBoard = () => {
   const dispatch = useAppDispatch();
   const shipments = useAppSelector((state) => state.shipments.items);
@@ -29,11 +30,13 @@ export const useDispatchBoard = () => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
 
+  // Recomputed only when the shipments list changes.
   const { unassignedPool, activeQueue } = useMemo(
     () => getDispatchPools(shipments),
     [shipments],
   );
 
+  // Require a small drag distance so clicks/taps don't start a drag.
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 5 },
@@ -43,6 +46,7 @@ export const useDispatchBoard = () => {
     }),
   );
 
+  // Track the dragged card and announce the grab for screen readers.
   const handleDragStart = (event: DragStartEvent) => {
     const id = String(event.active.id);
     setActiveId(id);
@@ -59,6 +63,7 @@ export const useDispatchBoard = () => {
     setAnnouncement("Drag cancelled.");
   };
 
+  // Resolve the drop into a plan, then dispatch the matching Redux actions.
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveId(null);
@@ -79,6 +84,7 @@ export const useDispatchBoard = () => {
     });
     if (!plan) return;
 
+    // Assign/unassign also needs a reorder to keep route indexes in sync.
     switch (plan.type) {
       case "assign-to-active":
         dispatch(
@@ -124,6 +130,7 @@ export const useDispatchBoard = () => {
     setAnnouncement(plan.announcement);
   };
 
+  // Data for the DragOverlay card while a drag is in progress.
   const activeShipment = activeId
     ? shipments.find((s) => s.id === activeId)
     : undefined;

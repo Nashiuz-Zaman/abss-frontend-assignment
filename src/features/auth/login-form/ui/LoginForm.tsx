@@ -20,6 +20,7 @@ import SupervisorAccountIcon from "@mui/icons-material/SupervisorAccount";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import LoginIcon from "@mui/icons-material/Login";
 
+// Email/password sign-in form with validation and demo credential shortcuts.
 export const LoginForm = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,12 +32,14 @@ export const LoginForm = () => {
     (state: RootState) => state.auth,
   );
 
+  // Once signed in, send each role to its home page.
   useEffect(() => {
     if (isAuthenticated && user) {
       navigate(user.role === "admin" ? "/admin" : "/workspace");
     }
   }, [isAuthenticated, user, navigate]);
 
+  // Simple client-side checks before attempting a Firebase login.
   const validate = () => {
     let isValid = true;
     setEmailError("");
@@ -58,6 +61,7 @@ export const LoginForm = () => {
     return isValid;
   };
 
+  // Submit only when the local fields pass validation.
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (validate()) {
@@ -65,6 +69,7 @@ export const LoginForm = () => {
     }
   };
 
+  // Prefill the shared demo credentials for the chosen role.
   const fillDemo = (role: UserRole) => {
     setEmail(
       role === "admin" ? "admin@dispatch.demo" : "driver@dispatch.demo",
@@ -94,6 +99,7 @@ export const LoginForm = () => {
         </Typography>
       </Stack>
 
+      {/* Show the friendly Firebase error message if login failed. */}
       {error && (
         <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
           {error}
@@ -168,6 +174,7 @@ export const LoginForm = () => {
             Quick Demo Credentials:
           </Typography>
 
+          {/* Buttons that fill in the demo accounts so testing is quick. */}
           <Stack direction="row" spacing={1.5} sx={{ justifyContent: "center" }}>
             <Button
               variant="outlined"

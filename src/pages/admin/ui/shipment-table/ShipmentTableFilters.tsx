@@ -26,6 +26,7 @@ interface ShipmentTableFiltersProps {
   onCityChange: (value: string) => void;
 }
 
+// Search box and status/priority/city dropdowns for the shipment table.
 export const ShipmentTableFilters = ({
   filters,
   cities,
@@ -64,6 +65,7 @@ export const ShipmentTableFilters = ({
           value={filters.statusFilter}
           label="Status"
           onChange={(e) => {
+            // Narrow the string value before sending it to the filter state.
             if (isStatusFilter(e.target.value)) onStatusChange(e.target.value);
           }}
         >

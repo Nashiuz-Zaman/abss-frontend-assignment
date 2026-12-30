@@ -8,6 +8,7 @@ import { useDispatchBoard } from "../../model/useDispatchBoard";
 import { DispatchCard } from "./DispatchCard";
 import { DroppableShipmentPool } from "./DroppableShipmentPool";
 
+// Drag-and-drop board with the unassigned pool and the active driver queue.
 export const AdminDispatchBoard = () => {
   const {
     unassignedPool,
@@ -36,6 +37,7 @@ export const AdminDispatchBoard = () => {
       >
         Dispatcher Control Center
       </Typography>
+      {/* Visually hidden live region that announces drag results. */}
       <Box
         component="p"
         sx={{
@@ -112,6 +114,7 @@ export const AdminDispatchBoard = () => {
           </Grid>
         </Grid>
 
+        {/* Floating card that follows the pointer while dragging. */}
         <DragOverlay>
           {activeShipment ? (
             <DispatchCard

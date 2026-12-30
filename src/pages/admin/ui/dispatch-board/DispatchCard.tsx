@@ -4,6 +4,7 @@ import {
   type DispatchShipmentCardProps,
 } from "./DispatchCardContent";
 
+// Static shipment card used as the drag overlay preview.
 export const DispatchCard = ({
   shipment,
   containerId,

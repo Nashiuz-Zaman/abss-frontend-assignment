@@ -16,6 +16,7 @@ import type {
 import { ShipmentManifestRow } from "./ShipmentManifestRow";
 import { ShipmentTableRow } from "./ShipmentTableRow";
 
+// Column widths must stay in sync with the header/row cells below.
 const COLUMN_WIDTHS = [
   "8%", // Tracking ID
   "11%", // Recipient
@@ -39,6 +40,7 @@ interface ShipmentDataTableProps {
   onViewManifest: (shipment: Shipment) => void;
 }
 
+// Scrollable shipment table with a sticky header and expandable manifest rows.
 export const ShipmentDataTable = ({
   shipments,
   expandedShipmentIds,
@@ -55,6 +57,7 @@ export const ShipmentDataTable = ({
         aria-label="Master shipment dispatch table"
         sx={{ tableLayout: "fixed", minWidth: TABLE_MIN_WIDTH, width: "100%" }}
       >
+        {/* Fixed layout with explicit column widths for horizontal scrolling. */}
         <colgroup>
           {COLUMN_WIDTHS.map((width, index) => (
             <col key={index} style={{ width }} />
@@ -188,6 +191,7 @@ export const ShipmentDataTable = ({
             </TableCell>
           </TableRow>
         </TableHead>
+        {/* Each shipment renders its normal row plus a collapsible manifest row. */}
         <TableBody>
           {shipments.length === 0 ? (
             <TableRow>

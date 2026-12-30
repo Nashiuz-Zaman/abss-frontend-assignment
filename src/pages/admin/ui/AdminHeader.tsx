@@ -9,11 +9,13 @@ import { logout } from "../../../entities/auth/model/slice";
 import { useNavigate } from "react-router-dom";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 
+// Admin console top bar with account info and logout.
 export const AdminHeader = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const user = useAppSelector((state) => state.auth.user);
 
+  // Sign out and return to the login screen.
   const handleLogout = async () => {
     await dispatch(logout());
     navigate("/login");
@@ -74,6 +76,7 @@ export const AdminHeader = () => {
           />
         </Box>
 
+        {/* Signed-in admin email, role, and logout button. */}
         {user && (
           <Box
             sx={{

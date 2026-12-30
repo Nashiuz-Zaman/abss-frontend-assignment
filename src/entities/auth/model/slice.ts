@@ -4,6 +4,7 @@ import { FirebaseError } from "firebase/app";
 import { auth } from "../../../shared/config/firebase";
 import type { AuthState, AuthUser, UserRole } from "./types";
 
+// Turn Firebase auth error codes into friendly messages for the login form.
 function getAuthErrorMessage(err: unknown): string {
   if (err instanceof FirebaseError) {
     switch (err.code) {
@@ -29,6 +30,7 @@ const initialState: AuthState = {
   error: null,
 };
 
+// Signs in with Firebase and derives a role from the email address.
 export const login = createAsyncThunk<
   AuthUser,
   { email: string; password: string },
@@ -55,6 +57,7 @@ export const login = createAsyncThunk<
   }
 });
 
+// Ends the Firebase session; the auth listener also clears Redux state.
 export const logout = createAsyncThunk<void, void, { rejectValue: string }>(
   "auth/logout",
   async (_, { rejectWithValue }) => {
@@ -70,9 +73,11 @@ const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
+    // Dismiss any leftover login error.
     clearAuthError(state) {
       state.error = null;
     },
+    // Called by the Firebase auth listener on app start and sign-in changes.
     setAuthState(state, action: PayloadAction<AuthUser | null>) {
       state.user = action.payload;
       state.isAuthenticated = action.payload !== null;
@@ -80,6 +85,7 @@ const authSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
+    // Track loading and errors for the login/logout thunks.
     builder
       .addCase(login.pending, (state) => {
         state.loading = true;

@@ -1,6 +1,7 @@
 import { Container, Box } from "@mui/material";
 import { LoginForm } from "../../../features/auth/login-form/ui/LoginForm";
 
+// Centered sign-in screen.
 export const LoginPage = () => {
   return (
     <>

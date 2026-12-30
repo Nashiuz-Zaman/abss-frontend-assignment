@@ -1,5 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 
+// Shared MUI theme: blue for admin, teal for driver accents.
 export const theme = createTheme({
   palette: {
     primary: {
@@ -16,6 +17,7 @@ export const theme = createTheme({
     MuiButton: {
       styleOverrides: {
         root: {
+          // Keep button labels as written instead of uppercase.
           textTransform: 'none',
         },
       },

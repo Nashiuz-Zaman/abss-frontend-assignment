@@ -3,6 +3,7 @@ import type { Shipment } from "../../../entities/shipment/model/types";
 
 export { DEFAULT_DRIVER_UID } from "../../../entities/shipment/model/constants";
 
+// Pure helpers that describe the dispatch board's two pools and drop rules.
 export type ContainerId = "unassigned" | "active";
 
 export const UNASSIGNED_DROP_ID = "unassigned-container";
@@ -43,6 +44,7 @@ export type DispatchDropPlan =
       announcement: string;
     };
 
+// Split shipments into the unassigned pool and the active driver queue.
 export const getDispatchPools = (
   shipments: readonly Shipment[],
 ): DispatchPools => {
@@ -57,6 +59,7 @@ export const getDispatchPools = (
   return { unassignedPool, activeQueue };
 };
 
+// Which pool a shipment currently belongs to (used for the drag overlay).
 export const getActiveContainer = (
   shipment: Shipment | undefined,
 ): ContainerId => {
@@ -67,6 +70,7 @@ export const getActiveContainer = (
     : "active";
 };
 
+// Figure out which container an id belongs to from drop data or the pools.
 export const resolveContainer = ({
   id,
   dataContainerId,
@@ -78,6 +82,7 @@ export const resolveContainer = ({
   fallbackItem?: Shipment;
   pools: DispatchPools;
 }): ContainerId | null => {
+  // Draggable/droppable data is the most reliable hint.
   if (dataContainerId === "unassigned" || dataContainerId === "active") {
     return dataContainerId;
   }
@@ -94,6 +99,7 @@ export const resolveContainer = ({
   return null;
 };
 
+// Decide what a drop means (assign, unassign, or reorder) without mutating state.
 export const planDispatchDrop = ({
   activeId,
   overId,
@@ -128,6 +134,7 @@ export const planDispatchDrop = ({
 
   if (!sourceContainer || !targetContainer) return null;
 
+  // Drag from pool to active queue: assign the shipment and insert it by drop target.
   if (sourceContainer === "unassigned" && targetContainer === "active") {
     const updatedActiveItem: Shipment = {
       ...activeItem,
@@ -157,6 +164,7 @@ export const planDispatchDrop = ({
     };
   }
 
+  // Drag from active queue back to the pool: unassign and insert by drop target.
   if (sourceContainer === "active" && targetContainer === "unassigned") {
     const updatedUnassignedItem: Shipment = {
       ...activeItem,
@@ -187,6 +195,7 @@ export const planDispatchDrop = ({
     };
   }
 
+  // Drag within the unassigned pool: just reorder it.
   if (sourceContainer === "unassigned" && targetContainer === "unassigned") {
     const oldIndex = pools.unassignedPool.findIndex((s) => s.id === activeId);
     const newIndex = pools.unassignedPool.findIndex((s) => s.id === overId);
@@ -201,6 +210,7 @@ export const planDispatchDrop = ({
     return null;
   }
 
+  // Drag within the active queue: reorder the driver's stops.
   if (sourceContainer === "active" && targetContainer === "active") {
     const oldIndex = pools.activeQueue.findIndex((s) => s.id === activeId);
     const newIndex = pools.activeQueue.findIndex((s) => s.id === overId);

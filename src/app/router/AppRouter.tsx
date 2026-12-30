@@ -6,6 +6,7 @@ import { WorkspacePage } from "../../pages/workspace/ui/WorkspacePage";
 import { LoginPage } from "../../pages/login/ui/LoginPage";
 import { AdminPage } from "../../pages/admin/ui/AdminPage";
 
+// Gate routes behind auth, and optionally restrict them to specific roles.
 const ProtectedRoute = ({
   children,
   roles,
@@ -17,6 +18,7 @@ const ProtectedRoute = ({
     (state: RootState) => state.auth,
   );
 
+  // Send guests to login and wrong-role users back to their workspace.
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (roles && user && !roles.includes(user.role))
     return <Navigate to="/workspace" replace />;
@@ -24,6 +26,7 @@ const ProtectedRoute = ({
   return children;
 };
 
+// App routes: login, driver workspace, and the admin-only console.
 export const AppRouter = () => {
   return (
     <BrowserRouter>

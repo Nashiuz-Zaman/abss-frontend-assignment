@@ -3,6 +3,7 @@ import { AdminHeader } from "./AdminHeader";
 import { AdminDispatchBoard } from "./dispatch-board/AdminDispatchBoard";
 import { AdminShipmentTable } from "./shipment-table/AdminShipmentTable";
 
+// Admin dashboard combining the dispatch board and master shipment table.
 export const AdminPage = () => {
   return (
     <>

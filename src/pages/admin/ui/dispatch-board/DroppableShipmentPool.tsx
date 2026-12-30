@@ -25,6 +25,7 @@ interface DroppableShipmentPoolProps {
   shipments: Shipment[];
 }
 
+// Drop zone card that renders a sortable list of shipments.
 export const DroppableShipmentPool = ({
   id,
   containerId,
@@ -34,6 +35,7 @@ export const DroppableShipmentPool = ({
   emptyText,
   shipments,
 }: DroppableShipmentPoolProps) => {
+  // Register the paper element as a drop target for this container id.
   const { setNodeRef, isOver } = useDroppable({
     id,
     data: { containerId },
@@ -81,6 +83,7 @@ export const DroppableShipmentPool = ({
         />
       </Box>
       <Divider sx={{ mb: 2 }} />
+      {/* Show a dashed empty state until something is dropped here. */}
       {shipments.length === 0 ? (
         <Box
           sx={{

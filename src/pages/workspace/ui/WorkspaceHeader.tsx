@@ -10,11 +10,13 @@ import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import LogoutIcon from "@mui/icons-material/Logout";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 
+// Top bar for the driver workspace with account info and logout.
 export const WorkspaceHeader = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const user = useAppSelector((state: RootState) => state.auth.user);
 
+  // Sign out, then send the user back to the login screen.
   const handleLogout = async () => {
     await dispatch(logout());
     navigate("/login");
@@ -48,6 +50,7 @@ export const WorkspaceHeader = () => {
           </Typography>
         </Box>
 
+        {/* Show the signed-in driver's email and role. */}
         {user && (
           <Box sx={{ display: "flex", alignItems: "center", gap: 2.5 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>

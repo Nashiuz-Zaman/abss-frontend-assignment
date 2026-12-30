@@ -7,11 +7,14 @@ import type { Shipment, ShipmentState } from "./types";
 import { DEFAULT_DRIVER_UID } from "./constants";
 import type { DummyUser, DummyCart, DummyProduct } from "../../../shared/api/dummyJson";
 
+// Build a human-readable tracking id for seeded shipments.
 const generateTrackingId = (index: number) => `TRK-${1000 + index + 1}`;
 
+// A shipment sits in the unassigned pool when it has no driver or is unassigned.
 const isInUnassignedPool = (shipment: Shipment): boolean =>
   shipment.status === "Unassigned" || !shipment.assignedDriverId;
 
+// Re-number the unassigned pool from 0 so its order stays contiguous.
 const normalizeUnassignedRouteOrder = (items: Shipment[]): void => {
   items
     .filter(isInUnassignedPool)
@@ -21,9 +24,11 @@ const normalizeUnassignedRouteOrder = (items: Shipment[]): void => {
     });
 };
 
+// Seed shipments from DummyJSON users and carts (one cart per shipment).
 export const fetchShipments = createAsyncThunk(
   "shipments/fetchShipments",
   async () => {
+    // Fetch users and carts together so each cart can borrow a recipient.
     const [usersRes, cartsRes] = await Promise.all([
       fetch("https://dummyjson.com/users?limit=25").then((res) => res.json()),
       fetch("https://dummyjson.com/carts?limit=20").then((res) => res.json()),
@@ -32,6 +37,7 @@ export const fetchShipments = createAsyncThunk(
     const users: DummyUser[] = usersRes.users;
     const carts: DummyCart[] = cartsRes.carts;
 
+    // Pair each cart with a user, wrapping around if there are more carts.
     return carts.map((cart: DummyCart, index: number) => {
       const user = users[index % users.length];
       return {
@@ -65,6 +71,7 @@ export const fetchShipments = createAsyncThunk(
   },
 );
 
+// Rehydrate saved shipments so local edits survive a page refresh.
 const initialState: ShipmentState = {
   items: JSON.parse(localStorage.getItem("shipments") || "[]"),
   loading: false,
@@ -75,6 +82,7 @@ const shipmentSlice = createSlice({
   name: "shipments",
   initialState,
   reducers: {
+    // Apply a new route order for one driver's stops.
     reorderShipments: (
       state,
       action: PayloadAction<{ driverId: string; newOrder: Shipment[] }>,
@@ -83,6 +91,7 @@ const shipmentSlice = createSlice({
 
       newOrder.forEach((shipment, index) => {
         const item = state.items.find((s) => s.id === shipment.id);
+        // Only touch shipments that belong to this driver (or the demo driver).
         if (
           item &&
           (item.assignedDriverId === driverId ||
@@ -95,12 +104,14 @@ const shipmentSlice = createSlice({
 
       localStorage.setItem("shipments", JSON.stringify(state.items));
     },
+    // Reorder the unassigned pool and keep it at the front of the list.
     reorderUnassignedShipments: (
       state,
       action: PayloadAction<{ newOrder: Shipment[] }>,
     ) => {
       const { newOrder } = action.payload;
       const unassignedIds = newOrder.map((s) => s.id);
+      // Keep assigned shipments in their existing order after the pool.
       const assignedItems = state.items.filter((s) => s.assignedDriverId && s.status !== "Unassigned");
       const reorderedUnassigned = unassignedIds
         .map((id) => state.items.find((s) => s.id === id))
@@ -113,6 +124,7 @@ const shipmentSlice = createSlice({
       state.items = [...reorderedUnassigned, ...assignedItems];
       localStorage.setItem("shipments", JSON.stringify(state.items));
     },
+    // Change a shipment's status and handle pool moves when it changes buckets.
     updateShipmentStatus: (
       state,
       action: PayloadAction<{
@@ -129,6 +141,7 @@ const shipmentSlice = createSlice({
 
       if (action.payload.note) shipment.driverNote = action.payload.note;
 
+      // Moving back to unassigned clears the driver and appends to the pool.
       if (nextStatus === "Unassigned") {
         if (!wasInUnassignedPool) {
           // Append to the unassigned pool rather than keeping a driver route index.
@@ -139,6 +152,7 @@ const shipmentSlice = createSlice({
         normalizeUnassignedRouteOrder(state.items);
       } else {
         shipment.status = nextStatus;
+        // Leaving the pool assigns it to the demo driver at the end of the route.
         if (wasInUnassignedPool) {
           const activeMaxRouteOrder = state.items
             .filter((s) => s.id !== shipment.id && !isInUnassignedPool(s))
@@ -151,6 +165,7 @@ const shipmentSlice = createSlice({
 
       localStorage.setItem("shipments", JSON.stringify(state.items));
     },
+    // Assign or unassign a shipment and place it in the right route position.
     assignShipment: (
       state,
       action: PayloadAction<{
@@ -162,12 +177,14 @@ const shipmentSlice = createSlice({
       const shipment = state.items.find((s) => s.id === action.payload.id);
       if (shipment) {
         shipment.assignedDriverId = action.payload.assignedDriverId;
+        // Default status follows whether a driver is now attached.
         shipment.status =
           action.payload.status ||
           (action.payload.assignedDriverId ? "Out for Delivery" : "Unassigned");
         if (!action.payload.assignedDriverId) {
           shipment.routeOrder = 0;
         } else {
+          // Append after the driver's other stops.
           const driverItems = state.items.filter(
             (s) =>
               s.assignedDriverId === action.payload.assignedDriverId &&
@@ -178,6 +195,7 @@ const shipmentSlice = createSlice({
         localStorage.setItem("shipments", JSON.stringify(state.items));
       }
     },
+    // Update only the priority flag on a shipment.
     updateShipmentPriority: (
       state,
       action: PayloadAction<{
@@ -192,6 +210,7 @@ const shipmentSlice = createSlice({
       }
     },
   },
+  // Persist freshly fetched shipments and track loading/error flags.
   extraReducers: (builder) => {
     builder
       .addCase(fetchShipments.pending, (state) => {

@@ -24,6 +24,7 @@ import { useAppDispatch } from "../../../shared/lib/redux/hooks";
 import { updateShipmentStatus } from "../../../entities/shipment/model/slice";
 import type { Shipment } from "../../../entities/shipment/model/types";
 
+// Single draggable stop card with expandable manifest and delivery actions.
 export const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
   const dispatch = useAppDispatch();
   const { attributes, listeners, setNodeRef, transform, transition } =
@@ -32,11 +33,13 @@ export const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
   const [failDialogOpen, setFailDialogOpen] = useState(false);
   const [failureNote, setFailureNote] = useState("");
 
+  // Apply dnd-kit's transform so the card follows the drag.
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
   };
 
+  // Mark the stop delivered with one click.
   const handleMarkDelivered = () => {
     dispatch(
       updateShipmentStatus({
@@ -46,6 +49,7 @@ export const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
     );
   };
 
+  // Save the failure note (with a fallback) and mark the shipment failed.
   const handleSaveFailure = () => {
     dispatch(
       updateShipmentStatus({
@@ -57,6 +61,7 @@ export const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
     setFailDialogOpen(false);
   };
 
+  // Map shipment status to MUI chip colors.
   const getStatusColor = (status: Shipment["status"]) => {
     switch (status) {
       case "Delivered":
@@ -95,6 +100,7 @@ export const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", width: "100%" }}>
+            {/* Drag handle: only this area starts a reorder drag. */}
             <Box
               {...attributes}
               {...listeners}
@@ -198,6 +204,7 @@ export const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
           </Box>
         </CardContent>
 
+        {/* Expandable parcel manifest with line items and totals. */}
         <Collapse in={expanded}>
           <Divider />
           <CardContent sx={{ py: 2.5, bgcolor: "background.default" }}>
@@ -235,6 +242,7 @@ export const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
         </Collapse>
       </Card>
 
+      {/* Dialog for recording why a delivery failed. */}
       <Dialog
         open={failDialogOpen}
         onClose={() => setFailDialogOpen(false)}

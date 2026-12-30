@@ -15,6 +15,7 @@ interface ShipmentManifestDialogProps {
   onClose: () => void;
 }
 
+// Modal showing the full recipient details and item list for one shipment.
 export const ShipmentManifestDialog = ({
   shipment,
   onClose,
@@ -30,6 +31,7 @@ export const ShipmentManifestDialog = ({
         Parcel Manifest — {shipment?.trackingId}
       </DialogTitle>
       <DialogContent dividers>
+        {/* Only render the body when a shipment is selected. */}
         {shipment && (
           <Box>
             <Typography
@@ -79,6 +81,7 @@ export const ShipmentManifestDialog = ({
                 </Box>
               ))}
             </Stack>
+            {/* Cash-on-delivery total for the whole shipment. */}
             <Box
               sx={{
                 display: "flex",

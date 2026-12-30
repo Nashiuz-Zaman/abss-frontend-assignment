@@ -1,3 +1,4 @@
+// Auth domain types shared across the app.
 export type UserRole = "admin" | "driver";
 
 export interface AuthUser {

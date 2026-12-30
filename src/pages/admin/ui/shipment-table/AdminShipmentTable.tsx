@@ -4,6 +4,7 @@ import { ShipmentDataTable } from "./ShipmentDataTable";
 import { ShipmentManifestDialog } from "./ShipmentManifestDialog";
 import { ShipmentTableFilters } from "./ShipmentTableFilters";
 
+// Master shipment table section: filters, data table, and manifest dialog.
 export const AdminShipmentTable = () => {
   const {
     shipments,
@@ -53,6 +54,7 @@ export const AdminShipmentTable = () => {
         onPriorityChange={setPriorityFilter}
         onCityChange={setCityFilter}
       />
+      {/* Screen-reader summary of how many rows are showing. */}
       <Box
         component="span"
         sx={{

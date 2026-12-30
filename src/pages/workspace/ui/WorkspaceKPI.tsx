@@ -6,6 +6,7 @@ import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import PaymentsIcon from "@mui/icons-material/Payments";
 
+// Three KPI cards summarizing the driver's current route.
 export const WorkspaceKPI = () => {
   const driverId = useAppSelector(
     (state: RootState) => state.auth.user?.uid || "",
@@ -41,6 +42,7 @@ export const WorkspaceKPI = () => {
   );
 };
 
+// Small presentational card used for each metric.
 const KPI = ({
   title,
   value,

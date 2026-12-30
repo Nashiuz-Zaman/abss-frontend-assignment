@@ -23,6 +23,7 @@ import { reorderShipments } from "../../../entities/shipment/model/slice";
 import { selectDriverShipments } from "../../../entities/shipment/model/selectors";
 import { SortableShipmentItem } from "./SortableShipmentItem";
 
+// Driver's ordered delivery stops with drag-and-drop reordering.
 export const DriverRouteList = () => {
   const dispatch = useAppDispatch();
   const driverId = useAppSelector(
@@ -32,6 +33,7 @@ export const DriverRouteList = () => {
     selectDriverShipments(state, driverId),
   );
 
+  // Support both mouse/touch dragging and keyboard sorting.
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -39,6 +41,7 @@ export const DriverRouteList = () => {
     }),
   );
 
+  // Convert the drop into a new order and save it to Redux.
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (over && active.id !== over.id) {
@@ -49,6 +52,7 @@ export const DriverRouteList = () => {
     }
   };
 
+  // Friendly empty state when no stops are assigned yet.
   if (shipments.length === 0) {
     return (
       <Card

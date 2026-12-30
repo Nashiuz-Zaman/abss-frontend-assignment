@@ -37,6 +37,7 @@ export interface UseShipmentTableResult {
   closeManifest: () => void;
 }
 
+// State and actions for the admin shipment table (filters, selection, expansion).
 export const useShipmentTable = (): UseShipmentTableResult => {
   const dispatch = useAppDispatch();
   const shipments = useAppSelector(selectShipments);
@@ -51,6 +52,7 @@ export const useShipmentTable = (): UseShipmentTableResult => {
     () => new Set(),
   );
 
+  // Derive city options and filtered rows from the current shipments.
   const cities = useMemo(() => getShipmentCities(shipments), [shipments]);
 
   const filteredShipments = useMemo(
@@ -58,6 +60,7 @@ export const useShipmentTable = (): UseShipmentTableResult => {
     [shipments, filters],
   );
 
+  // Each filter setter updates just its own field.
   const setSearchQuery = (searchQuery: string) => {
     setFilters((current) => ({ ...current, searchQuery }));
   };
@@ -82,6 +85,7 @@ export const useShipmentTable = (): UseShipmentTableResult => {
     dispatch(updateShipmentStatus({ id, status }));
   };
 
+  // Expand or collapse the inline manifest row for a shipment.
   const toggleManifestRow = (id: string) => {
     setExpandedShipmentIds((current) => {
       const next = new Set(current);

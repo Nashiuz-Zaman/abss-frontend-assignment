@@ -1,3 +1,4 @@
+// Minimal shapes for the DummyJSON endpoints used to seed shipments.
 export interface DummyUser {
   id: number;
   firstName: string;

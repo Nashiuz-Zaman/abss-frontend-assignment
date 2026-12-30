@@ -33,6 +33,7 @@ interface ShipmentTableRowProps {
   onViewManifest: (shipment: Shipment) => void;
 }
 
+// One row in the master table with inline priority/status selects and actions.
 export const ShipmentTableRow = ({
   shipment,
   expanded,
@@ -41,6 +42,7 @@ export const ShipmentTableRow = ({
   onToggleManifest,
   onViewManifest,
 }: ShipmentTableRowProps) => {
+  // Precompute display strings and the id linking to the expanded manifest row.
   const itemsSummary = getShipmentItemsSummary(shipment);
   const recipientName = `${shipment.recipient.firstName} ${shipment.recipient.lastName}`;
   const cityAndPostal = `${shipment.recipient.city}, ${shipment.recipient.postalCode}`;
@@ -148,6 +150,7 @@ export const ShipmentTableRow = ({
           ))}
         </Select>
       </TableCell>
+      {/* Sticky actions column: expand/collapse row and open manifest dialog. */}
       <TableCell
         align="right"
         sx={{

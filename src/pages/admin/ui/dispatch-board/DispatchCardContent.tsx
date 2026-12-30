@@ -4,6 +4,7 @@ import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import type { Shipment } from "../../../../entities/shipment/model/types";
 import type { ContainerId } from "../../model/dispatchBoard";
 
+// Shared card content showing shipment info and a contextual status chip.
 export interface DispatchShipmentCardProps {
   shipment: Shipment;
   containerId: ContainerId;
@@ -20,6 +21,7 @@ export const DispatchCardContent = ({
 }: DispatchCardContentProps) => (
   <>
     <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
+      {/* Use the provided drag handle, or a plain icon for the overlay. */}
       {dragHandle ?? (
         <Box
           component="span"
@@ -43,6 +45,7 @@ export const DispatchCardContent = ({
       </Box>
     </Box>
     <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
+      {/* In the pool we care about priority; in the queue we care about status. */}
       <Chip
         label={
           containerId === "unassigned" ? shipment.priority : shipment.status

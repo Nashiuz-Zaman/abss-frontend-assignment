@@ -1,3 +1,4 @@
+/* Simple reset so layouts start from a clean box model. */
 * {
   box-sizing: border-box;
   padding: 0;

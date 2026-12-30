@@ -7,15 +7,18 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "./shared/config/firebase";
 import { Box, CircularProgress } from "@mui/material";
 
+// Root component: keeps Firebase auth and shipment data in sync with Redux.
 function App() {
   const dispatch = useAppDispatch();
   const { items } = useAppSelector((state) => state.shipments);
   const authLoading = useAppSelector((state) => state.auth.loading);
 
+  // Listen for Firebase auth changes and map the user into Redux.
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
         const email = firebaseUser.email ?? "";
+        // Simple role rule: emails containing "admin" get admin access.
         const role = email.toLowerCase().includes("admin") ? "admin" : "driver";
         dispatch(
           setAuthState({
@@ -32,12 +35,14 @@ function App() {
     return () => unsubscribe();
   }, [dispatch]);
 
+  // Only load shipments when the store is empty; mutations are kept locally.
   useEffect(() => {
     if (items.length === 0) {
       dispatch(fetchShipments());
     }
   }, [dispatch, items.length]);
 
+  // Wait for Firebase to report the initial auth state before rendering routes.
   if (authLoading) {
     return (
       <Box

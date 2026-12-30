@@ -1,3 +1,4 @@
+// Shipment domain types and state shape.
 export type ShipmentStatus = "Unassigned" | "Out for Delivery" | "Delivered" | "Failed";
 export type ShipmentPriority = "Standard" | "Express" | 'Fragile';
 

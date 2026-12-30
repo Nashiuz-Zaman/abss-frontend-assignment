@@ -4,6 +4,7 @@ import type {
   ShipmentStatus,
 } from "../../../entities/shipment/model/types";
 
+// Filtering helpers and option lists for the admin shipment table.
 export type StatusFilter = ShipmentStatus | "All";
 export type PriorityFilter = ShipmentPriority | "All";
 
@@ -34,6 +35,7 @@ export const SHIPMENT_PRIORITIES = [
   "Fragile",
 ] as const satisfies readonly ShipmentPriority[];
 
+// Type guards keep select values safe before sending them to Redux.
 export const isShipmentStatus = (value: string): value is ShipmentStatus =>
   SHIPMENT_STATUSES.some((status) => status === value);
 
@@ -46,11 +48,13 @@ export const isStatusFilter = (value: string): value is StatusFilter =>
 export const isPriorityFilter = (value: string): value is PriorityFilter =>
   value === "All" || isShipmentPriority(value);
 
+// Unique list of recipient cities for the city filter dropdown.
 export const getShipmentCities = (shipments: readonly Shipment[]): string[] => {
   const cities = new Set(shipments.map((shipment) => shipment.recipient.city));
   return Array.from(cities);
 };
 
+// Apply search, status, priority, and city filters together.
 export const filterShipments = (
   shipments: readonly Shipment[],
   filters: ShipmentTableFilterState,
@@ -58,6 +62,7 @@ export const filterShipments = (
   const searchQuery = filters.searchQuery.toLowerCase();
 
   return shipments.filter((shipment) => {
+    // Search matches either the tracking id or the recipient's full name.
     const matchesSearch =
       shipment.trackingId.toLowerCase().includes(searchQuery) ||
       `${shipment.recipient.firstName} ${shipment.recipient.lastName}`
@@ -77,6 +82,7 @@ export const filterShipments = (
   });
 };
 
+// Build a short manifest label plus a full tooltip and total unit count.
 export const getShipmentItemsSummary = (
   shipment: Shipment,
 ): { totalCount: number; label: string; tooltip: string } => {

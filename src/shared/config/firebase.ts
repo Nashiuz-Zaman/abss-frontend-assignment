@@ -10,5 +10,6 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
+// Firebase config comes from Vite env vars; auth is the only service used.
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);

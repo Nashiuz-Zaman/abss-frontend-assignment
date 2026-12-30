@@ -5,6 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
+// ESLint setup: recommended TS rules plus hooks and fast-refresh checks.
 export default defineConfig([
   globalIgnores(['dist']),
   {
@@ -15,6 +16,7 @@ export default defineConfig([
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
     ],
+    // Treat this code as running in the browser.
     languageOptions: {
       globals: globals.browser,
     },

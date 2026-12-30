@@ -7,6 +7,7 @@ import {
   type DispatchShipmentCardProps,
 } from "./DispatchCardContent";
 
+// Draggable wrapper around the dispatch card content.
 export const SortableDispatchItem = ({
   shipment,
   containerId,
@@ -23,6 +24,7 @@ export const SortableDispatchItem = ({
     data: { containerId, shipment },
   });
 
+  // Follow the drag transform and dim the original while dragging.
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -49,6 +51,7 @@ export const SortableDispatchItem = ({
         <DispatchCardContent
           shipment={shipment}
           containerId={containerId}
+          // Only the grip icon triggers dragging, so buttons stay clickable.
           dragHandle={
             <Box
               {...attributes}

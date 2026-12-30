@@ -14,14 +14,17 @@ interface ShipmentManifestRowProps {
   expanded: boolean;
 }
 
+// Inline expanded row that shows recipient, driver, and item details.
 export const ShipmentManifestRow = ({
   shipment,
   expanded,
 }: ShipmentManifestRowProps) => {
+  // Total pieces across all line items.
   const totalUnits = shipment.items.reduce(
     (sum, item) => sum + item.quantity,
     0,
   );
+  // Show a readable email for the demo driver placeholder id.
   const driverLabel =
     shipment.assignedDriverId === DEFAULT_DRIVER_UID
       ? "driver@dispatch.demo"
@@ -65,6 +68,7 @@ export const ShipmentManifestRow = ({
                 alignItems: "start",
               }}
             >
+              {/* Left column: who receives the parcel and who drives it. */}
               <Box sx={{ minWidth: 0 }}>
                 <Typography
                   variant="overline"
@@ -113,6 +117,7 @@ export const ShipmentManifestRow = ({
                 )}
               </Box>
 
+              {/* Right column: line items with quantity and line total. */}
               <Box sx={{ minWidth: 0 }}>
                 <Typography
                   variant="overline"

@@ -3,6 +3,7 @@ import { WorkspaceHeader } from "./WorkspaceHeader";
 import { WorkspaceKPI } from "./WorkspaceKPI";
 import { DriverRouteList } from "../../../features/driver-route-list/ui/DriverRouteList";
 
+// Driver workspace: header, KPI summary, and the sortable route list.
 export const WorkspacePage = () => {
   return (
     <>
