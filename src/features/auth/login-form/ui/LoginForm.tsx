@@ -8,11 +8,17 @@ import {
   Typography,
   Stack,
   Paper,
+  InputAdornment,
 } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../../../../entities/auth/model/slice";
 import type { RootState, AppDispatch } from "../../../../shared/types/redux";
 import type { UserRole } from "../../../../entities/auth/model/types";
+import EmailIcon from "@mui/icons-material/Email";
+import LockIcon from "@mui/icons-material/Lock";
+import SupervisorAccountIcon from "@mui/icons-material/SupervisorAccount";
+import LocalShippingIcon from "@mui/icons-material/LocalShipping";
+import LoginIcon from "@mui/icons-material/Login";
 
 export const LoginForm = () => {
   const [email, setEmail] = useState("");
@@ -21,7 +27,9 @@ export const LoginForm = () => {
   const [passwordError, setPasswordError] = useState("");
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const { isAuthenticated, user, loading, error } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated, user, loading, error } = useSelector(
+    (state: RootState) => state.auth,
+  );
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -50,7 +58,7 @@ export const LoginForm = () => {
     return isValid;
   };
 
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (validate()) {
       dispatch(login({ email, password }));
@@ -58,29 +66,59 @@ export const LoginForm = () => {
   };
 
   const fillDemo = (role: UserRole) => {
-    setEmail(role === "admin" ? "admin@dispatch.demo" : "driver@dispatch.demo");
+    setEmail(
+      role === "admin" ? "admin@dispatch.demo" : "driver@dispatch.demo",
+    );
     setPassword("password123");
   };
 
   return (
-    <Paper elevation={2} sx={{ p: 4, maxWidth: 400, width: "100%" }}>
-      <Typography variant="h5" sx={{ mb: 3, textAlign: "center" }}>
-        Log In
-      </Typography>
+    <Paper
+      elevation={0}
+      sx={{
+        p: { xs: 3, sm: 5 },
+        maxWidth: 440,
+        width: "100%",
+        borderRadius: 4,
+        border: "1px solid",
+        borderColor: "divider",
+        boxShadow: "0 10px 40px rgba(0,0,0,0.04)",
+      }}
+    >
+      <Stack spacing={1} sx={{ mb: 4, textAlign: "center" }}>
+        <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: "-0.5px" }}>
+          Welcome Back
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Sign in to access your dispatch and delivery console
+        </Typography>
+      </Stack>
+
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
+        <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
           {error}
         </Alert>
       )}
+
       <form onSubmit={handleSubmit}>
-        <Stack spacing={2}>
+        <Stack spacing={2.5}>
           <TextField
-            label="Email"
+            label="Email Address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             error={!!emailError}
             helperText={emailError}
             fullWidth
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <EmailIcon color="action" fontSize="small" />
+                  </InputAdornment>
+                ),
+                sx: { borderRadius: 2 },
+              },
+            }}
           />
 
           <TextField
@@ -91,17 +129,61 @@ export const LoginForm = () => {
             error={!!passwordError}
             helperText={passwordError}
             fullWidth
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <LockIcon color="action" fontSize="small" />
+                  </InputAdornment>
+                ),
+                sx: { borderRadius: 2 },
+              },
+            }}
           />
 
-          <Button type="submit" variant="contained" disabled={loading}>
-            {loading ? <CircularProgress size={24} /> : "Login"}
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            disabled={loading}
+            startIcon={!loading && <LoginIcon />}
+            sx={{
+              py: 1.5,
+              borderRadius: 2,
+              fontWeight: 600,
+              textTransform: "none",
+              boxShadow: "0 4px 14px rgba(29, 78, 216, 0.3)",
+            }}
+          >
+            {loading ? <CircularProgress size={24} color="inherit" /> : "Sign In"}
           </Button>
 
-          <Stack direction="row" spacing={1} sx={{ justifyContent: "center" }}>
-            <Button size="small" onClick={() => fillDemo("admin")}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            align="center"
+            sx={{ mt: 1 }}
+          >
+            Quick Demo Credentials:
+          </Typography>
+
+          <Stack direction="row" spacing={1.5} sx={{ justifyContent: "center" }}>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<SupervisorAccountIcon />}
+              onClick={() => fillDemo("admin")}
+              sx={{ borderRadius: 2, textTransform: "none", borderColor: "divider" }}
+            >
               Demo Admin
             </Button>
-            <Button size="small" onClick={() => fillDemo("driver")}>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<LocalShippingIcon />}
+              onClick={() => fillDemo("driver")}
+              sx={{ borderRadius: 2, textTransform: "none", borderColor: "divider" }}
+            >
               Demo Driver
             </Button>
           </Stack>

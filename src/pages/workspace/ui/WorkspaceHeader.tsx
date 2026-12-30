@@ -6,6 +6,9 @@ import {
 import type { RootState } from "../../../shared/types/redux";
 import { logout } from "../../../entities/auth/model/slice";
 import { useNavigate } from "react-router-dom";
+import LocalShippingIcon from "@mui/icons-material/LocalShipping";
+import LogoutIcon from "@mui/icons-material/Logout";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 
 export const WorkspaceHeader = () => {
   const dispatch = useAppDispatch();
@@ -18,17 +21,41 @@ export const WorkspaceHeader = () => {
   };
 
   return (
-    <AppBar position="static" sx={{ mb: 4 }}>
-      <Toolbar>
-        <Typography variant="h6" sx={{ flexGrow: 1 }}>
-          Driver Route Workspace
-        </Typography>
+    <AppBar
+      position="sticky"
+      elevation={0}
+      sx={{
+        top: 0,
+        zIndex: (theme) => theme.zIndex.drawer + 1,
+        borderBottom: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
+        color: "text.primary",
+      }}
+    >
+      <Toolbar sx={{ px: { xs: 2, md: 4 } }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexGrow: 1 }}>
+          <LocalShippingIcon color="primary" sx={{ fontSize: 28 }} />
+          <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: "-0.5px" }}>
+            Driver Route Workspace
+          </Typography>
+        </Box>
         {user && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <Typography variant="body2">
-              {user.email} ({user.role})
-            </Typography>
-            <Button color="inherit" variant="outlined" onClick={handleLogout}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2.5 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <AccountCircleIcon color="action" />
+              <Typography variant="body2" sx={{ fontWeight: 500, display: { xs: "none", sm: "block" } }}>
+                {user.email} <Box component="span" sx={{ color: "text.secondary", textTransform: "capitalize" }}>({user.role})</Box>
+              </Typography>
+            </Box>
+            <Button
+              color="inherit"
+              variant="outlined"
+              size="small"
+              startIcon={<LogoutIcon />}
+              onClick={handleLogout}
+              sx={{ borderRadius: 2, textTransform: "none", borderColor: "divider" }}
+            >
               Logout
             </Button>
           </Box>
