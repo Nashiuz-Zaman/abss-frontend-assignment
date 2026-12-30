@@ -86,7 +86,7 @@ export const LoginForm = () => {
       }}
     >
       <Stack spacing={1} sx={{ mb: 4, textAlign: "center" }}>
-        <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: "-0.5px" }}>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 700, letterSpacing: "-0.5px" }}>
           Welcome Back
         </Typography>
         <Typography variant="body2" color="text.secondary">
@@ -147,6 +147,7 @@ export const LoginForm = () => {
             size="large"
             disabled={loading}
             startIcon={!loading && <LoginIcon />}
+            aria-label="Sign in to your account"
             sx={{
               py: 1.5,
               borderRadius: 2,
@@ -173,6 +174,7 @@ export const LoginForm = () => {
               size="small"
               startIcon={<SupervisorAccountIcon />}
               onClick={() => fillDemo("admin")}
+              aria-label="Fill credentials for demo admin account"
               sx={{ borderRadius: 2, textTransform: "none", borderColor: "divider" }}
             >
               Demo Admin
@@ -182,6 +184,7 @@ export const LoginForm = () => {
               size="small"
               startIcon={<LocalShippingIcon />}
               onClick={() => fillDemo("driver")}
+              aria-label="Fill credentials for demo driver account"
               sx={{ borderRadius: 2, textTransform: "none", borderColor: "divider" }}
             >
               Demo Driver
