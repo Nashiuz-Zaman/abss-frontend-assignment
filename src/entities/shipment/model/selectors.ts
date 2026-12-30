@@ -1,5 +1,6 @@
 import { createSelector } from "@reduxjs/toolkit";
 import type { RootState } from "../../../shared/types/redux";
+import { DEFAULT_DRIVER_UID } from "./constants";
 
 export const selectShipments = (state: RootState) => state.shipments.items;
 
@@ -10,7 +11,7 @@ export const selectDriverShipments = createSelector(
       .filter(
         (s) =>
           s.assignedDriverId === driverId ||
-          s.assignedDriverId === "driver-default-uid" ||
+          s.assignedDriverId === DEFAULT_DRIVER_UID ||
           s.assignedDriverId === "driver@dispatch.demo" ||
           (driverEmail && s.assignedDriverId === driverEmail),
       )

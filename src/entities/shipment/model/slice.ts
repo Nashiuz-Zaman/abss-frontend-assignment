@@ -4,9 +4,22 @@ import {
   type PayloadAction,
 } from "@reduxjs/toolkit";
 import type { Shipment, ShipmentState } from "./types";
+import { DEFAULT_DRIVER_UID } from "./constants";
 import type { DummyUser, DummyCart, DummyProduct } from "../../../shared/api/dummyJson";
 
 const generateTrackingId = (index: number) => `TRK-${1000 + index + 1}`;
+
+const isInUnassignedPool = (shipment: Shipment): boolean =>
+  shipment.status === "Unassigned" || !shipment.assignedDriverId;
+
+const normalizeUnassignedRouteOrder = (items: Shipment[]): void => {
+  items
+    .filter(isInUnassignedPool)
+    .sort((a, b) => a.routeOrder - b.routeOrder)
+    .forEach((shipment, index) => {
+      shipment.routeOrder = index;
+    });
+};
 
 export const fetchShipments = createAsyncThunk(
   "shipments/fetchShipments",
@@ -73,7 +86,7 @@ const shipmentSlice = createSlice({
         if (
           item &&
           (item.assignedDriverId === driverId ||
-            item.assignedDriverId === "driver-default-uid" ||
+            item.assignedDriverId === DEFAULT_DRIVER_UID ||
             item.assignedDriverId === "driver@dispatch.demo")
         ) {
           item.routeOrder = index;
@@ -109,11 +122,34 @@ const shipmentSlice = createSlice({
       }>,
     ) => {
       const shipment = state.items.find((s) => s.id === action.payload.id);
-      if (shipment) {
-        shipment.status = action.payload.status;
-        if (action.payload.note) shipment.driverNote = action.payload.note;
-        localStorage.setItem("shipments", JSON.stringify(state.items));
+      if (!shipment) return;
+
+      const nextStatus = action.payload.status;
+      const wasInUnassignedPool = isInUnassignedPool(shipment);
+
+      if (action.payload.note) shipment.driverNote = action.payload.note;
+
+      if (nextStatus === "Unassigned") {
+        if (!wasInUnassignedPool) {
+          // Append to the unassigned pool rather than keeping a driver route index.
+          shipment.routeOrder = Number.MAX_SAFE_INTEGER;
+        }
+        shipment.status = "Unassigned";
+        shipment.assignedDriverId = null;
+        normalizeUnassignedRouteOrder(state.items);
+      } else {
+        shipment.status = nextStatus;
+        if (wasInUnassignedPool) {
+          const activeMaxRouteOrder = state.items
+            .filter((s) => s.id !== shipment.id && !isInUnassignedPool(s))
+            .reduce((max, s) => Math.max(max, s.routeOrder), -1);
+          shipment.assignedDriverId = DEFAULT_DRIVER_UID;
+          shipment.routeOrder = activeMaxRouteOrder + 1;
+          normalizeUnassignedRouteOrder(state.items);
+        }
       }
+
+      localStorage.setItem("shipments", JSON.stringify(state.items));
     },
     assignShipment: (
       state,

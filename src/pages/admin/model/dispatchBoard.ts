@@ -1,11 +1,12 @@
 import { arrayMove } from "@dnd-kit/sortable";
 import type { Shipment } from "../../../entities/shipment/model/types";
 
+export { DEFAULT_DRIVER_UID } from "../../../entities/shipment/model/constants";
+
 export type ContainerId = "unassigned" | "active";
 
 export const UNASSIGNED_DROP_ID = "unassigned-container";
 export const ACTIVE_DROP_ID = "active-container";
-export const DEFAULT_DRIVER_UID = "driver-default-uid";
 
 export interface DispatchPools {
   unassignedPool: Shipment[];
