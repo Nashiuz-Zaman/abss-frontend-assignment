@@ -110,47 +110,60 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
         <CardContent
           sx={{
             display: "flex",
-            alignItems: "center",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "flex-start", sm: "center" },
+            gap: 2,
             p: 2.5,
             "&:last-child": { pb: 2.5 },
           }}
         >
-          <Box
-            {...attributes}
-            {...listeners}
-            role="button"
-            aria-label={`Reorder delivery stop ${shipment.trackingId}`}
-            tabIndex={0}
-            sx={{
-              cursor: "grab",
-              mr: 2,
-              color: "text.secondary",
-              outline: "none",
-              "&:focus-visible": { ring: 2, ringColor: "primary.main" },
-            }}
-          >
-            <DragIndicatorIcon />
-          </Box>
-          <Box sx={{ flexGrow: 1 }}>
+          <Box sx={{ display: "flex", alignItems: "center", width: "100%" }}>
             <Box
-              sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 0.5 }}
+              {...attributes}
+              {...listeners}
+              role="button"
+              aria-label={`Reorder delivery stop ${shipment.trackingId}`}
+              tabIndex={0}
+              sx={{
+                cursor: "grab",
+                mr: 2,
+                color: "text.secondary",
+                outline: "none",
+                "&:focus-visible": { ring: 2, ringColor: "primary.main" },
+              }}
             >
-              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                {shipment.trackingId}
-              </Typography>
-              <Chip
-                label={shipment.priority}
-                size="small"
-                variant="outlined"
-                color={
-                  shipment.priority === "Express"
-                    ? "error"
-                    : shipment.priority === "Fragile"
-                      ? "warning"
-                      : "default"
-                }
-              />
+              <DragIndicatorIcon />
             </Box>
+            <Box sx={{ flexGrow: 1 }}>
+              <Box
+                sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 0.5 }}
+              >
+                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                  {shipment.trackingId}
+                </Typography>
+                <Chip
+                  label={shipment.priority}
+                  size="small"
+                  variant="outlined"
+                  color={
+                    shipment.priority === "Express"
+                      ? "error"
+                      : shipment.priority === "Fragile"
+                        ? "warning"
+                        : "default"
+                  }
+                />
+              </Box>
+            </Box>
+            <IconButton
+              onClick={() => setExpanded(!expanded)}
+              aria-label={`Toggle parcel manifest for ${shipment.trackingId}`}
+            >
+              <ExpandMoreIcon />
+            </IconButton>
+          </Box>
+
+          <Box sx={{ width: "100%" }}>
             <Typography variant="body2" sx={{ fontWeight: 500 }}>
               {shipment.recipient.firstName} {shipment.recipient.lastName} —{" "}
               <Box component="span" sx={{ color: "text.secondary" }}>
@@ -171,8 +184,9 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
             sx={{
               display: "flex",
               alignItems: "center",
+              justifyContent: { xs: "space-between", sm: "flex-end" },
               gap: 1,
-              mr: 1,
+              width: "100%",
             }}
           >
             <Chip
@@ -205,13 +219,6 @@ const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
               Fail
             </Button>
           </Box>
-
-          <IconButton
-            onClick={() => setExpanded(!expanded)}
-            aria-label={`Toggle parcel manifest for ${shipment.trackingId}`}
-          >
-            <ExpandMoreIcon />
-          </IconButton>
         </CardContent>
 
         <Collapse in={expanded}>
