@@ -11,12 +11,14 @@ export const AdminShipmentTable = () => {
     cities,
     filters,
     selectedShipment,
+    expandedShipmentIds,
     setSearchQuery,
     setStatusFilter,
     setPriorityFilter,
     setCityFilter,
     changePriority,
     changeStatus,
+    toggleManifestRow,
     openManifest,
     closeManifest,
   } = useShipmentTable();
@@ -55,10 +57,10 @@ export const AdminShipmentTable = () => {
         component="span"
         sx={{
           position: "absolute",
-          width: 1,
-          height: 1,
+          width: "1px",
+          height: "1px",
           p: 0,
-          m: -1,
+          m: "-1px",
           overflow: "hidden",
           clip: "rect(0, 0, 0, 0)",
           whiteSpace: "nowrap",
@@ -73,8 +75,10 @@ export const AdminShipmentTable = () => {
 
       <ShipmentDataTable
         shipments={filteredShipments}
+        expandedShipmentIds={expandedShipmentIds}
         onPriorityChange={changePriority}
         onStatusChange={changeStatus}
+        onToggleManifest={toggleManifestRow}
         onViewManifest={openManifest}
       />
 

@@ -25,12 +25,14 @@ export interface UseShipmentTableResult {
   cities: string[];
   filters: ShipmentTableFilterState;
   selectedShipment: Shipment | null;
+  expandedShipmentIds: ReadonlySet<string>;
   setSearchQuery: (value: string) => void;
   setStatusFilter: (value: StatusFilter) => void;
   setPriorityFilter: (value: PriorityFilter) => void;
   setCityFilter: (value: string) => void;
   changePriority: (id: string, priority: ShipmentPriority) => void;
   changeStatus: (id: string, status: ShipmentStatus) => void;
+  toggleManifestRow: (id: string) => void;
   openManifest: (shipment: Shipment) => void;
   closeManifest: () => void;
 }
@@ -44,6 +46,9 @@ export const useShipmentTable = (): UseShipmentTableResult => {
   );
   const [selectedShipment, setSelectedShipment] = useState<Shipment | null>(
     null,
+  );
+  const [expandedShipmentIds, setExpandedShipmentIds] = useState<Set<string>>(
+    () => new Set(),
   );
 
   const cities = useMemo(() => getShipmentCities(shipments), [shipments]);
@@ -77,6 +82,18 @@ export const useShipmentTable = (): UseShipmentTableResult => {
     dispatch(updateShipmentStatus({ id, status }));
   };
 
+  const toggleManifestRow = (id: string) => {
+    setExpandedShipmentIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
   const openManifest = (shipment: Shipment) => {
     setSelectedShipment(shipment);
   };
@@ -91,12 +108,14 @@ export const useShipmentTable = (): UseShipmentTableResult => {
     cities,
     filters,
     selectedShipment,
+    expandedShipmentIds,
     setSearchQuery,
     setStatusFilter,
     setPriorityFilter,
     setCityFilter,
     changePriority,
     changeStatus,
+    toggleManifestRow,
     openManifest,
     closeManifest,
   };

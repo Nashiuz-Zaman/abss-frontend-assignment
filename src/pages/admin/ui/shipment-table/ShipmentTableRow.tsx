@@ -1,12 +1,15 @@
 import {
-  Button,
+  IconButton,
   MenuItem,
   Select,
+  Stack,
   TableCell,
   TableRow,
   Tooltip,
   Typography,
 } from "@mui/material";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import type {
   Shipment,
@@ -23,18 +26,25 @@ import {
 
 interface ShipmentTableRowProps {
   shipment: Shipment;
+  expanded: boolean;
   onPriorityChange: (id: string, priority: ShipmentPriority) => void;
   onStatusChange: (id: string, status: ShipmentStatus) => void;
+  onToggleManifest: (id: string) => void;
   onViewManifest: (shipment: Shipment) => void;
 }
 
 export const ShipmentTableRow = ({
   shipment,
+  expanded,
   onPriorityChange,
   onStatusChange,
+  onToggleManifest,
   onViewManifest,
 }: ShipmentTableRowProps) => {
   const itemsSummary = getShipmentItemsSummary(shipment);
+  const recipientName = `${shipment.recipient.firstName} ${shipment.recipient.lastName}`;
+  const cityAndPostal = `${shipment.recipient.city}, ${shipment.recipient.postalCode}`;
+  const manifestRowId = `shipment-manifest-${shipment.id}`;
 
   return (
     <TableRow hover>
@@ -47,40 +57,59 @@ export const ShipmentTableRow = ({
           zIndex: 2,
         }}
       >
-        {shipment.trackingId}
+        <Typography
+          variant="body2"
+          noWrap
+          sx={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}
+        >
+          {shipment.trackingId}
+        </Typography>
       </TableCell>
       <TableCell>
         <Tooltip
           title={`${shipment.recipient.phone} • ${shipment.recipient.company}`}
         >
-          <span>
-            {shipment.recipient.firstName} {shipment.recipient.lastName}
-          </span>
+          <Typography variant="body2" noWrap>
+            {recipientName}
+          </Typography>
         </Tooltip>
       </TableCell>
       <TableCell>
         <Tooltip title={shipment.recipient.address}>
-          <Typography variant="body2" noWrap sx={{ maxWidth: 200 }}>
+          <Typography variant="body2" noWrap>
             {shipment.recipient.address}
           </Typography>
         </Tooltip>
       </TableCell>
       <TableCell>
-        {shipment.recipient.city}, {shipment.recipient.postalCode}
+        <Tooltip
+          title={`${shipment.recipient.city}, ${shipment.recipient.state} ${shipment.recipient.postalCode}`}
+        >
+          <Typography variant="body2" noWrap>
+            {cityAndPostal}
+          </Typography>
+        </Tooltip>
       </TableCell>
       <TableCell>
         <Tooltip title={itemsSummary.tooltip}>
-          <Typography variant="body2" noWrap sx={{ maxWidth: 180 }}>
+          <Typography variant="body2" noWrap>
             {itemsSummary.label}
           </Typography>
         </Tooltip>
       </TableCell>
-      <TableCell sx={{ fontWeight: 600 }}>
+      <TableCell
+        sx={{
+          fontWeight: 600,
+          fontVariantNumeric: "tabular-nums",
+          whiteSpace: "nowrap",
+        }}
+      >
         ${shipment.codTotal.toFixed(2)}
       </TableCell>
       <TableCell>
         <Select
           size="small"
+          fullWidth
           value={shipment.priority}
           onChange={(e) => {
             if (isShipmentPriority(e.target.value))
@@ -89,7 +118,7 @@ export const ShipmentTableRow = ({
           inputProps={{
             "aria-label": `Change priority for shipment ${shipment.trackingId}`,
           }}
-          sx={{ fontSize: "0.85rem", minWidth: 100 }}
+          sx={{ fontSize: "0.85rem" }}
         >
           {SHIPMENT_PRIORITIES.map((priority) => (
             <MenuItem key={priority} value={priority}>
@@ -101,6 +130,7 @@ export const ShipmentTableRow = ({
       <TableCell>
         <Select
           size="small"
+          fullWidth
           value={shipment.status}
           onChange={(e) => {
             if (isShipmentStatus(e.target.value))
@@ -109,7 +139,7 @@ export const ShipmentTableRow = ({
           inputProps={{
             "aria-label": `Change status for shipment ${shipment.trackingId}`,
           }}
-          sx={{ fontSize: "0.85rem", minWidth: 130 }}
+          sx={{ fontSize: "0.85rem" }}
         >
           {SHIPMENT_STATUSES.map((status) => (
             <MenuItem key={status} value={status}>
@@ -127,14 +157,36 @@ export const ShipmentTableRow = ({
           zIndex: 2,
         }}
       >
-        <Button
-          size="small"
-          startIcon={<VisibilityIcon />}
-          onClick={() => onViewManifest(shipment)}
-          aria-label={`View manifest details for shipment ${shipment.trackingId}`}
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{ justifyContent: "flex-end", alignItems: "center" }}
         >
-          View Cart
-        </Button>
+          <Tooltip title={expanded ? "Hide manifest" : "Show manifest"}>
+            <IconButton
+              size="small"
+              onClick={() => onToggleManifest(shipment.id)}
+              aria-label={`${expanded ? "Hide" : "Show"} manifest for shipment ${shipment.trackingId}`}
+              aria-expanded={expanded}
+              aria-controls={manifestRowId}
+            >
+              {expanded ? (
+                <ExpandLessIcon fontSize="small" />
+              ) : (
+                <ExpandMoreIcon fontSize="small" />
+              )}
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Open full manifest">
+            <IconButton
+              size="small"
+              onClick={() => onViewManifest(shipment)}
+              aria-label={`Open manifest dialog for shipment ${shipment.trackingId}`}
+            >
+              <VisibilityIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        </Stack>
       </TableCell>
     </TableRow>
   );
