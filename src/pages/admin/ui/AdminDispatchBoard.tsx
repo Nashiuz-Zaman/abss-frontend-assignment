@@ -22,13 +22,13 @@ export const AdminDispatchBoard = () => {
   };
 
   return (
-    <Box sx={{ mb: 4 }}>
-      <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+    <Box component="section" aria-labelledby="dispatch-center-heading" sx={{ mb: 4 }}>
+      <Typography id="dispatch-center-heading" variant="h6" component="h2" sx={{ fontWeight: 700, mb: 2 }}>
         Dispatcher Control Center • Assign shipments and monitor last-mile operations.
       </Typography>
       <Grid container spacing={3}>
         {/* Unassigned Pool */}
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, md: 6 }} component="section" aria-labelledby="unassigned-pool-heading">
           <Paper
             elevation={0}
             sx={{
@@ -43,10 +43,10 @@ export const AdminDispatchBoard = () => {
             }}
           >
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              <Typography id="unassigned-pool-heading" variant="subtitle1" component="h3" sx={{ fontWeight: 600 }}>
                 Unassigned Shipments Pool
               </Typography>
-              <Chip label={unassignedPool.length} color="warning" size="small" />
+              <Chip label={unassignedPool.length} color="warning" size="small" aria-live="polite" aria-atomic="true" />
             </Box>
             <Divider sx={{ mb: 2 }} />
             {unassignedPool.length === 0 ? (
@@ -54,10 +54,12 @@ export const AdminDispatchBoard = () => {
                 All shipments have been assigned.
               </Typography>
             ) : (
-              <Stack spacing={2}>
+              <Stack spacing={2} role="list" aria-label="Unassigned shipments list">
                 {unassignedPool.map((shipment: Shipment) => (
                   <Paper
                     key={shipment.id}
+                    component="div"
+                    role="listitem"
                     elevation={0}
                     sx={{
                       p: 2,
@@ -71,7 +73,7 @@ export const AdminDispatchBoard = () => {
                     }}
                   >
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
-                      <DragIndicatorIcon color="action" fontSize="small" />
+                      <DragIndicatorIcon color="action" fontSize="small" aria-hidden="true" />
                       <Box sx={{ minWidth: 0 }}>
                         <Typography variant="subtitle2" noWrap sx={{ fontWeight: 600 }}>
                           {shipment.trackingId} • {shipment.recipient.firstName} {shipment.recipient.lastName}
@@ -98,6 +100,7 @@ export const AdminDispatchBoard = () => {
                         variant="contained"
                         startIcon={<AssignmentTurnedInIcon />}
                         onClick={() => handleAssign(shipment.id)}
+                        aria-label={`Assign shipment ${shipment.trackingId} to default driver`}
                       >
                         Assign
                       </Button>
@@ -110,7 +113,7 @@ export const AdminDispatchBoard = () => {
         </Grid>
 
         {/* Active Driver Queue */}
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, md: 6 }} component="section" aria-labelledby="active-queue-heading">
           <Paper
             elevation={0}
             sx={{
@@ -125,10 +128,10 @@ export const AdminDispatchBoard = () => {
             }}
           >
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              <Typography id="active-queue-heading" variant="subtitle1" component="h3" sx={{ fontWeight: 600 }}>
                 Active Driver Queue (driver@dispatch.demo)
               </Typography>
-              <Chip label={activeQueue.length} color="success" size="small" />
+              <Chip label={activeQueue.length} color="success" size="small" aria-live="polite" aria-atomic="true" />
             </Box>
             <Divider sx={{ mb: 2 }} />
             {activeQueue.length === 0 ? (
@@ -136,10 +139,12 @@ export const AdminDispatchBoard = () => {
                 No active shipments assigned to queue.
               </Typography>
             ) : (
-              <Stack spacing={2}>
+              <Stack spacing={2} role="list" aria-label="Active driver queue shipments list">
                 {activeQueue.map((shipment: Shipment) => (
                   <Paper
                     key={shipment.id}
+                    component="div"
+                    role="listitem"
                     elevation={0}
                     sx={{
                       p: 2,
@@ -153,7 +158,7 @@ export const AdminDispatchBoard = () => {
                     }}
                   >
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
-                      <DragIndicatorIcon color="action" fontSize="small" />
+                      <DragIndicatorIcon color="action" fontSize="small" aria-hidden="true" />
                       <Box sx={{ minWidth: 0 }}>
                         <Typography variant="subtitle2" noWrap sx={{ fontWeight: 600 }}>
                           {shipment.trackingId} • {shipment.recipient.firstName} {shipment.recipient.lastName}
@@ -171,6 +176,7 @@ export const AdminDispatchBoard = () => {
                         color="error"
                         startIcon={<AssignmentReturnIcon />}
                         onClick={() => handleUnassign(shipment.id)}
+                        aria-label={`Unassign shipment ${shipment.trackingId} from driver`}
                       >
                         Unassign
                       </Button>

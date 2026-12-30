@@ -66,24 +66,27 @@ export const AdminShipmentTable = () => {
   };
 
   return (
-    <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}>
-      <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+    <Paper component="section" aria-labelledby="master-table-heading" elevation={0} sx={{ p: 3, borderRadius: 3, border: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}>
+      <Typography id="master-table-heading" variant="h6" component="h2" sx={{ fontWeight: 700, mb: 2 }}>
         Master Shipment Table
       </Typography>
 
       {/* Filters & Search */}
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 3 }}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 3 }} component="search" aria-label="Shipment filters">
         <TextField
           placeholder="Search by Tracking ID or Recipient..."
           size="small"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          slotProps={{ input: { startAdornment: <SearchIcon color="action" sx={{ mr: 1 }} /> } }}
+          slotProps={{
+            htmlInput: { "aria-label": "Search by Tracking ID or Recipient" },
+            input: { startAdornment: <SearchIcon color="action" sx={{ mr: 1 }} aria-hidden="true" /> }
+          }}
           sx={{ flex: 1 }}
         />
         <FormControl size="small" sx={{ minWidth: 140 }}>
-          <InputLabel>Status</InputLabel>
-          <Select value={statusFilter} label="Status" onChange={(e) => setStatusFilter(e.target.value)}>
+          <InputLabel id="status-filter-label">Status</InputLabel>
+          <Select labelId="status-filter-label" value={statusFilter} label="Status" onChange={(e) => setStatusFilter(e.target.value)}>
             <MenuItem value="All">All Statuses</MenuItem>
             <MenuItem value="Unassigned">Unassigned</MenuItem>
             <MenuItem value="Out for Delivery">Out for Delivery</MenuItem>
@@ -92,8 +95,8 @@ export const AdminShipmentTable = () => {
           </Select>
         </FormControl>
         <FormControl size="small" sx={{ minWidth: 140 }}>
-          <InputLabel>Priority</InputLabel>
-          <Select value={priorityFilter} label="Priority" onChange={(e) => setPriorityFilter(e.target.value)}>
+          <InputLabel id="priority-filter-label">Priority</InputLabel>
+          <Select labelId="priority-filter-label" value={priorityFilter} label="Priority" onChange={(e) => setPriorityFilter(e.target.value)}>
             <MenuItem value="All">All Priorities</MenuItem>
             <MenuItem value="Standard">Standard</MenuItem>
             <MenuItem value="Express">Express</MenuItem>
@@ -101,8 +104,8 @@ export const AdminShipmentTable = () => {
           </Select>
         </FormControl>
         <FormControl size="small" sx={{ minWidth: 140 }}>
-          <InputLabel>City</InputLabel>
-          <Select value={cityFilter} label="City" onChange={(e) => setCityFilter(e.target.value)}>
+          <InputLabel id="city-filter-label">City</InputLabel>
+          <Select labelId="city-filter-label" value={cityFilter} label="City" onChange={(e) => setCityFilter(e.target.value)}>
             <MenuItem value="All">All Cities</MenuItem>
             {cities.map((city) => (
               <MenuItem key={city} value={city}>
@@ -115,20 +118,20 @@ export const AdminShipmentTable = () => {
 
       {/* Table */}
       <TableContainer sx={{ maxHeight: 600, overflowX: "auto" }}>
-        <Table stickyHeader size="small">
+        <Table stickyHeader size="small" aria-label="Master shipment dispatch table">
           <TableHead>
             <TableRow>
-              <TableCell sx={{ fontWeight: 700, bgcolor: "background.paper", position: "sticky", left: 0, zIndex: 3 }}>
+              <TableCell component="th" scope="col" sx={{ fontWeight: 700, bgcolor: "background.paper", position: "sticky", left: 0, zIndex: 3 }}>
                 Tracking ID
               </TableCell>
-              <TableCell sx={{ fontWeight: 700, bgcolor: "background.paper" }}>Recipient</TableCell>
-              <TableCell sx={{ fontWeight: 700, bgcolor: "background.paper" }}>Full Street Address</TableCell>
-              <TableCell sx={{ fontWeight: 700, bgcolor: "background.paper" }}>City / Postal Code</TableCell>
-              <TableCell sx={{ fontWeight: 700, bgcolor: "background.paper" }}>Manifest Items</TableCell>
-              <TableCell sx={{ fontWeight: 700, bgcolor: "background.paper" }}>COD Total</TableCell>
-              <TableCell sx={{ fontWeight: 700, bgcolor: "background.paper" }}>Priority</TableCell>
-              <TableCell sx={{ fontWeight: 700, bgcolor: "background.paper" }}>Status</TableCell>
-              <TableCell align="right" sx={{ fontWeight: 700, bgcolor: "background.paper", position: "sticky", right: 0, zIndex: 3 }}>
+              <TableCell component="th" scope="col" sx={{ fontWeight: 700, bgcolor: "background.paper" }}>Recipient</TableCell>
+              <TableCell component="th" scope="col" sx={{ fontWeight: 700, bgcolor: "background.paper" }}>Full Street Address</TableCell>
+              <TableCell component="th" scope="col" sx={{ fontWeight: 700, bgcolor: "background.paper" }}>City / Postal Code</TableCell>
+              <TableCell component="th" scope="col" sx={{ fontWeight: 700, bgcolor: "background.paper" }}>Manifest Items</TableCell>
+              <TableCell component="th" scope="col" sx={{ fontWeight: 700, bgcolor: "background.paper" }}>COD Total</TableCell>
+              <TableCell component="th" scope="col" sx={{ fontWeight: 700, bgcolor: "background.paper" }}>Priority</TableCell>
+              <TableCell component="th" scope="col" sx={{ fontWeight: 700, bgcolor: "background.paper" }}>Status</TableCell>
+              <TableCell component="th" scope="col" align="right" sx={{ fontWeight: 700, bgcolor: "background.paper", position: "sticky", right: 0, zIndex: 3 }}>
                 Actions
               </TableCell>
             </TableRow>
@@ -182,6 +185,7 @@ export const AdminShipmentTable = () => {
                         size="small"
                         value={s.priority}
                         onChange={(e) => handlePriorityChange(s.id, e.target.value as Shipment["priority"])}
+                        inputProps={{ "aria-label": `Change priority for shipment ${s.trackingId}` }}
                         sx={{ fontSize: "0.85rem", minWidth: 100 }}
                       >
                         <MenuItem value="Standard">Standard</MenuItem>
@@ -194,6 +198,7 @@ export const AdminShipmentTable = () => {
                         size="small"
                         value={s.status}
                         onChange={(e) => handleStatusChange(s.id, e.target.value as Shipment["status"])}
+                        inputProps={{ "aria-label": `Change status for shipment ${s.trackingId}` }}
                         sx={{ fontSize: "0.85rem", minWidth: 130 }}
                       >
                         <MenuItem value="Unassigned">Unassigned</MenuItem>
@@ -203,7 +208,12 @@ export const AdminShipmentTable = () => {
                       </Select>
                     </TableCell>
                     <TableCell align="right" sx={{ bgcolor: "background.paper", position: "sticky", right: 0, zIndex: 2 }}>
-                      <Button size="small" startIcon={<VisibilityIcon />} onClick={() => setSelectedShipment(s)}>
+                      <Button
+                        size="small"
+                        startIcon={<VisibilityIcon />}
+                        onClick={() => setSelectedShipment(s)}
+                        aria-label={`View manifest details for shipment ${s.trackingId}`}
+                      >
                         View Cart
                       </Button>
                     </TableCell>

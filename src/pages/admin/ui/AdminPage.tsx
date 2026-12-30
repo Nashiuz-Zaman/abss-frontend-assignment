@@ -12,8 +12,13 @@ export const AdminPage = () => {
         content="Manage unassigned shipment pools, assign driver routes, and monitor master shipment dispatch data."
       />
       <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.default", pb: 4 }}>
-        <AdminHeader />
-        <Container maxWidth="xl" sx={{ my: 3 }}>
+        <Box component="header">
+          <AdminHeader />
+        </Box>
+        <Container maxWidth="xl" component="section" aria-label="Dispatch Management Overview" sx={{ my: 3 }}>
+          <Box component="h1" sx={{ position: "absolute", width: 1, height: 1, p: 0, m: -1, overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }}>
+            Dispatch Manager Console
+          </Box>
           <AdminDispatchBoard />
           <AdminShipmentTable />
         </Container>
