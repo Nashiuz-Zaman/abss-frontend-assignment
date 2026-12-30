@@ -82,6 +82,24 @@ const shipmentSlice = createSlice({
 
       localStorage.setItem("shipments", JSON.stringify(state.items));
     },
+    reorderUnassignedShipments: (
+      state,
+      action: PayloadAction<{ newOrder: Shipment[] }>,
+    ) => {
+      const { newOrder } = action.payload;
+      const unassignedIds = newOrder.map((s) => s.id);
+      const assignedItems = state.items.filter((s) => s.assignedDriverId && s.status !== "Unassigned");
+      const reorderedUnassigned = unassignedIds
+        .map((id) => state.items.find((s) => s.id === id))
+        .filter((s): s is Shipment => s !== undefined);
+
+      reorderedUnassigned.forEach((s, index) => {
+        s.routeOrder = index;
+      });
+
+      state.items = [...reorderedUnassigned, ...assignedItems];
+      localStorage.setItem("shipments", JSON.stringify(state.items));
+    },
     updateShipmentStatus: (
       state,
       action: PayloadAction<{
@@ -161,6 +179,7 @@ const shipmentSlice = createSlice({
 export default shipmentSlice.reducer;
 export const {
   reorderShipments,
+  reorderUnassignedShipments,
   updateShipmentStatus,
   assignShipment,
   updateShipmentPriority,

@@ -7,14 +7,15 @@ import {
 } from "../../../shared/lib/redux/hooks";
 import { logout } from "../../../entities/auth/model/slice";
 import { useNavigate } from "react-router-dom";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 
 export const AdminHeader = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const user = useAppSelector((state) => state.auth.user);
 
-  const handleLogout = () => {
-    dispatch(logout());
+  const handleLogout = async () => {
+    await dispatch(logout());
     navigate("/login");
   };
 
@@ -33,34 +34,70 @@ export const AdminHeader = () => {
         color: "text.primary",
       }}
     >
-      <Toolbar sx={{ justifyContent: "space-between" }} aria-label="Admin Navigation Bar">
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <LocalShippingIcon color="primary" />
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>
-            DispatchFlow Console
+      <Toolbar
+        sx={{ px: { xs: 2, md: 4 }, justifyContent: "space-between", gap: 2 }}
+        aria-label="Admin Navigation Bar"
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0, flexGrow: 1 }}>
+          <LocalShippingIcon color="primary" sx={{ fontSize: { xs: 24, sm: 28 }, flexShrink: 0 }} />
+          <Typography
+            variant="h6"
+            component="h1"
+            sx={{
+              fontWeight: 700,
+              letterSpacing: "-0.5px",
+              fontSize: { xs: "1rem", sm: "1.25rem" },
+              minWidth: 0,
+            }}
+            noWrap
+          >
+            Dispatch Manager Console
           </Typography>
           <Chip
-            label="Admin: Dispatch Manager"
+            label="Admin"
             size="small"
             color="primary"
             variant="outlined"
+            sx={{ display: { xs: "none", md: "inline-flex" } }}
           />
         </Box>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          <Typography variant="body2" color="text.secondary">
-            {user?.email || "admin@dispatch.demo"}
-          </Typography>
-          <Button
-            variant="outlined"
-            size="small"
-            color="inherit"
-            startIcon={<LogoutIcon />}
-            onClick={handleLogout}
-            aria-label="Logout"
-          >
-            Logout
-          </Button>
-        </Box>
+
+        {user && (
+          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, sm: 2.5 }, flexShrink: 0 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+              <AccountCircleIcon color="action" sx={{ flexShrink: 0 }} />
+              <Typography
+                variant="body2"
+                sx={{ fontWeight: 500, display: { xs: "none", sm: "block" }, minWidth: 0 }}
+                noWrap
+              >
+                {user.email}{" "}
+                <Box
+                  component="span"
+                  sx={{ color: "text.secondary", textTransform: "capitalize" }}
+                >
+                  ({user.role})
+                </Box>
+              </Typography>
+            </Box>
+            <Button
+              color="inherit"
+              variant="outlined"
+              size="small"
+              startIcon={<LogoutIcon />}
+              onClick={handleLogout}
+              aria-label="Logout from admin console"
+              sx={{
+                borderRadius: 2,
+                textTransform: "none",
+                borderColor: "divider",
+                flexShrink: 0,
+              }}
+            >
+              Logout
+            </Button>
+          </Box>
+        )}
       </Toolbar>
     </AppBar>
   );
