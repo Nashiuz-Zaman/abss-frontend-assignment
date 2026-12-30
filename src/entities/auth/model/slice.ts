@@ -88,10 +88,8 @@ export const logout = createAsyncThunk<void, void, { rejectValue: string }>(
   async (_, { rejectWithValue }) => {
     try {
       await signOut(auth);
-    } catch (err) {
-      return rejectWithValue(
-        err instanceof Error ? err.message : "Logout failed",
-      );
+    } catch {
+      return rejectWithValue("Unable to sign out. Please try again.");
     }
   },
 );
