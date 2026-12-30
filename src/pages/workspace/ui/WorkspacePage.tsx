@@ -1,6 +1,6 @@
 import { Container } from "@mui/material";
-import { WorkspaceKPI } from "./ui/WorkspaceKPI";
-import { DriverRouteList } from "../../features/driver-route-list/ui/DriverRouteList";
+import { WorkspaceKPI } from "./WorkspaceKPI";
+import { DriverRouteList } from "../../../features/driver-route-list/ui/DriverRouteList";
 
 export const WorkspacePage = () => {
   return (

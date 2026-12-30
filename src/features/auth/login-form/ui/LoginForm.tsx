@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   TextField,
   Button,
@@ -10,8 +11,7 @@ import {
 } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../../../../entities/auth/model/slice";
-import type { RootState } from "../../../../app/store";
-import type { AppDispatch } from "../../../../app/store";
+import type { RootState, AppDispatch } from "../../../../shared/types/redux";
 import type { UserRole } from "../../../../entities/auth/model/types";
 
 export const LoginForm = () => {
@@ -20,7 +20,14 @@ export const LoginForm = () => {
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const dispatch = useDispatch<AppDispatch>();
-  const { loading, error } = useSelector((state: RootState) => state.auth);
+  const navigate = useNavigate();
+  const { isAuthenticated, user, loading, error } = useSelector((state: RootState) => state.auth);
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      navigate(user.role === "admin" ? "/admin" : "/workspace");
+    }
+  }, [isAuthenticated, user, navigate]);
 
   const validate = () => {
     let isValid = true;

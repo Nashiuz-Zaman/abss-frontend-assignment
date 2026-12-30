@@ -1,6 +1,6 @@
-import { configureStore } from '@reduxjs/toolkit';
-import authReducer from '../entities/auth/model/slice';
-import shipmentReducer from '../entities/shipment/model/slice';
+import { configureStore } from "@reduxjs/toolkit";
+import authReducer from "../entities/auth/model/slice";
+import shipmentReducer from "../entities/shipment/model/slice";
 
 export const store = configureStore({
   reducer: {
@@ -9,5 +9,4 @@ export const store = configureStore({
   },
 });
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export type { RootState, AppDispatch } from "../shared/types/redux";

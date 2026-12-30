@@ -1,5 +1,5 @@
 import { createSelector } from "@reduxjs/toolkit";
-import { RootState } from "../../../app/store";
+import type { RootState } from "../../../shared/types/redux";
 
 export const selectShipments = (state: RootState) => state.shipments.items;
 
@@ -8,7 +8,7 @@ export const selectDriverShipments = createSelector(
   (shipments, driverId) =>
     shipments
       .filter((s) => s.assignedDriverId === driverId)
-      .sort((a, b) => a.routeOrder - b.routeOrder)
+      .sort((a, b) => a.routeOrder - b.routeOrder),
 );
 
 export const selectWorkspaceKPIs = createSelector(
@@ -21,5 +21,5 @@ export const selectWorkspaceKPIs = createSelector(
       .reduce((sum, s) => sum + s.codTotal, 0);
 
     return { assigned, completed, codTotal };
-  }
+  },
 );
