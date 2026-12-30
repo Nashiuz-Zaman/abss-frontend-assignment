@@ -1,7 +1,7 @@
 import { Container, Box } from "@mui/material";
 import { AdminHeader } from "./AdminHeader";
 import { AdminDispatchBoard } from "./dispatch-board/AdminDispatchBoard";
-import { AdminShipmentTable } from "./AdminShipmentTable";
+import { AdminShipmentTable } from "./shipment-table/AdminShipmentTable";
 
 export const AdminPage = () => {
   return (
