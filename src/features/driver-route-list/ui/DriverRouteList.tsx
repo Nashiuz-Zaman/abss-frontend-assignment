@@ -2,7 +2,8 @@ import {
   DndContext,
   closestCenter,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -33,9 +34,14 @@ export const DriverRouteList = () => {
     selectDriverShipments(state, driverId),
   );
 
-  // Support both mouse/touch dragging and keyboard sorting.
+  // Use separate mouse and touch sensors so touch drags don't compete with scrolling.
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(MouseSensor, {
+      activationConstraint: { distance: 5 },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 200, tolerance: 8 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),

@@ -109,10 +109,20 @@ export const SortableShipmentItem = ({ shipment }: { shipment: Shipment }) => {
               tabIndex={0}
               sx={{
                 cursor: "grab",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+                minWidth: 40,
+                minHeight: 40,
+                ml: -1,
                 mr: 2,
+                borderRadius: 1,
+                touchAction: "none",
                 color: "text.secondary",
                 outline: "none",
                 "&:focus-visible": { ring: 2, ringColor: "primary.main" },
+                "&:active": { cursor: "grabbing" },
               }}
             >
               <DragIndicatorIcon />

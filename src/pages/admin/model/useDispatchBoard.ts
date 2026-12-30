@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import {
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -36,10 +37,13 @@ export const useDispatchBoard = () => {
     [shipments],
   );
 
-  // Require a small drag distance so clicks/taps don't start a drag.
+  // Use separate mouse and touch sensors so touch drags don't compete with scrolling.
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: { distance: 5 },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 200, tolerance: 8 },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
