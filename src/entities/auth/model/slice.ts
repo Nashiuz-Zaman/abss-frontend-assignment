@@ -1,10 +1,8 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { FirebaseError } from "firebase/app";
 import { auth } from "../../../shared/config/firebase";
 import type { AuthState, AuthUser, UserRole } from "./types";
-import { FirebaseError } from "firebase/app";
-
-const AUTH_STORAGE_KEY = "auth_user";
 
 function getAuthErrorMessage(err: unknown): string {
   if (err instanceof FirebaseError) {
@@ -24,37 +22,10 @@ function getAuthErrorMessage(err: unknown): string {
   return "Login failed.";
 }
 
-function readStoredUser(): AuthUser | null {
-  try {
-    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as AuthUser;
-    if (!parsed?.uid || !parsed?.role) return null;
-    return parsed;
-  } catch {
-    localStorage.removeItem(AUTH_STORAGE_KEY);
-    return null;
-  }
-}
-
-function writeStoredUser(user: AuthUser | null): void {
-  try {
-    if (user) {
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
-    } else {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-    }
-  } catch {
-    // Ignore storage quota/privacy-mode errors
-  }
-}
-
-const storedUser = readStoredUser();
-
 const initialState: AuthState = {
-  user: storedUser,
-  isAuthenticated: storedUser !== null,
-  loading: false,
+  user: null,
+  isAuthenticated: false,
+  loading: true, // start loading until onAuthStateChanged fires
   error: null,
 };
 
@@ -73,6 +44,7 @@ export const login = createAsyncThunk<
     const role: UserRole = normalizedEmail.includes("admin")
       ? "admin"
       : "driver";
+
     return {
       uid: userCredential.user.uid,
       email: userCredential.user.email ?? email,
@@ -101,6 +73,11 @@ const authSlice = createSlice({
     clearAuthError(state) {
       state.error = null;
     },
+    setAuthState(state, action: PayloadAction<AuthUser | null>) {
+      state.user = action.payload;
+      state.isAuthenticated = action.payload !== null;
+      state.loading = false;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -113,11 +90,10 @@ const authSlice = createSlice({
         state.user = action.payload;
         state.isAuthenticated = true;
         state.error = null;
-        writeStoredUser(action.payload);
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload ?? action.error.message ?? "Login failed";
+        state.error = action.payload ?? action.error.message ?? "Login failed.";
       })
       .addCase(logout.pending, (state) => {
         state.loading = true;
@@ -128,14 +104,14 @@ const authSlice = createSlice({
         state.user = null;
         state.isAuthenticated = false;
         state.error = null;
-        writeStoredUser(null);
       })
       .addCase(logout.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload ?? action.error.message ?? "Logout failed";
+        state.error =
+          action.payload ?? action.error.message ?? "Logout failed.";
       });
   },
 });
 
-export const { clearAuthError } = authSlice.actions;
+export const { clearAuthError, setAuthState } = authSlice.actions;
 export default authSlice.reducer;
